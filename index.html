@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#142b1d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Dino Trail 3D — A Aventura do Levi em Massapê</title>
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Folhagem sutil nas quinas superiores para moldura tropical -->
+      <div id="jungle-frame" class="jungle-frame hidden" aria-hidden="true">
+        <svg class="corner-leaf corner-leaf-left" viewBox="0 0 120 110" fill="none">
+          <path d="M-8,-6 C35,4 64,24 88,62 C44,54 12,35 -8,-6Z" fill="#2c6b27" opacity="0.72" />
+          <path d="M-6,16 C28,22 50,42 64,78 C30,66 8,48 -6,16Z" fill="#469633" opacity="0.78" />
+          <path d="M22,-8 C54,8 78,24 102,44 C66,42 38,24 22,-8Z" fill="#3a802d" opacity="0.68" />
+        </svg>
+        <svg class="corner-leaf corner-leaf-right" viewBox="0 0 120 110" fill="none">
+          <path d="M128,-6 C85,4 56,24 32,62 C76,54 108,35 128,-6Z" fill="#2c6b27" opacity="0.72" />
+          <path d="M126,16 C92,22 70,42 56,78 C90,66 112,48 126,16Z" fill="#469633" opacity="0.78" />
+          <path d="M98,-8 C66,8 42,24 18,44 C54,42 82,24 98,-8Z" fill="#3a802d" opacity="0.68" />
+        </svg>
+      </div>
+
+      <!-- HUD Superior -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top-row">
+          <!-- Placa de Osso com Corações + Botão de Trocar Primo -->
+          <div class="hud-left">
+            <div class="bone-plaque">
+              <div id="hud-hearts" class="hud-hearts" aria-label="Vidas dos Primos"></div>
+            </div>
+            <button id="btn-hero" class="hero-swap-btn hidden" type="button" title="Trocar Herói (Q)">
+              🦕 LEVI ⇄
+            </button>
+          </div>
+
+          <!-- Pontuação e Fase ao centro -->
+          <div class="hud-center">
+            <div class="hud-score-line">
+              <span class="hud-score-label">PONTOS:</span>
+              <span id="hud-score" class="hud-score-value">00000</span>
+            </div>
+            <div id="hud-level-name" class="hud-level-name">FASE 1: TRILHA DA SELVA</div>
+          </div>
+
+          <!-- Meta e Botões Rápidos à direita -->
+          <div class="hud-right">
+            <div id="hud-goal-badge" class="hud-goal-badge">
+              <span id="hud-goal-icon" class="hud-goal-icon">🥚</span>
+              <span id="hud-goal-text">OVOS: 0/4</span>
+            </div>
+            <div class="hud-utility-btns">
+              <button id="btn-music" class="icon-btn" type="button" aria-label="Alternar música" title="Música">
+                🎵
+              </button>
+              <button id="btn-mute" class="icon-btn" type="button" aria-label="Alternar som" title="Som">
+                🔊
+              </button>
+              <button id="btn-pause" class="icon-btn" type="button" aria-label="Menu" title="Pausar / Menu">
+                ⏸
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra da Clava de Osso -->
+        <div id="hud-club-bar" class="hud-club-bar hidden">
+          <span class="club-bar-label">🦴 CLAVA DE OSSO!</span>
+          <div class="club-bar-track">
+            <div id="hud-club-fill" class="club-bar-fill"></div>
+          </div>
+          <span id="hud-club-time" class="club-bar-time">8.0s</span>
+        </div>
+
+        <!-- Indicador especial da fase (Vento / Alavancas) -->
+        <div id="hud-special-badge" class="hud-special-badge hidden"></div>
+
+        <!-- Fala de Dinossauros Aliados (Tricerátops, Braquiossauro, Raptor, etc.) -->
+        <div id="hud-dino-dialogue" class="hud-dino-dialogue hidden">
+          <div class="dino-dialogue-header">
+            <span id="dino-dialogue-icon">🦕</span>
+            <strong id="dino-dialogue-speaker">Tricerátops</strong>
+          </div>
+          <p id="dino-dialogue-text" class="dino-dialogue-text"></p>
+        </div>
+
+        <!-- Toast de feedback -->
+        <div id="hud-toast" class="hud-toast hidden"></div>
+      </div>
+
+      <!-- Controles Touch Mobile -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <span class="joy-arrow joy-up" aria-hidden="true">▲</span>
+            <span class="joy-arrow joy-down" aria-hidden="true">▼</span>
+            <span class="joy-arrow joy-left" aria-hidden="true">◀</span>
+            <span class="joy-arrow joy-right" aria-hidden="true">▶</span>
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btn-club" class="action-btn btn-club disabled" type="button">
+            <svg class="btn-bone-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path
+                d="M17.5 40.5C13.8 40.5 11 43.3 11 47C11 50.7 13.8 53.5 17.5 53.5C20.5 53.5 22.8 51.6 23.6 49C26.1 49.8 29 48.2 29 45L45 29C48.2 29 49.8 26.1 49 23.6C51.6 22.8 53.5 20.5 53.5 17.5C53.5 13.8 50.7 11 47 11C43.3 11 40.5 13.8 40.5 17.5C40.5 18.2 40.6 18.9 40.9 19.5L23.5 36.9C22.9 36.6 22.2 36.5 21.5 36.5C19.8 36.5 18.4 37.3 17.5 40.5Z"
+                fill="#FFF8DF"
+                stroke="#6D4311"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="btn-text">CLAVA</span>
+          </button>
+
+          <button id="btn-jump" class="action-btn btn-jump" type="button">
+            <svg class="btn-footprint-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M21 24C19 16 21 10 25 10C28 10 29 17 28 24Z" fill="currentColor" />
+              <path d="M32 21C31 12 34 7 37 8C40 9 39 16 37 22Z" fill="currentColor" />
+              <path d="M42 26C43 18 47 14 50 16C52 18 49 24 45 28Z" fill="currentColor" />
+              <path
+                d="M20 32C24 27 38 26 44 33C49 39 46 51 35 53C24 55 16 48 16 40C16 36 17 34 20 32Z"
+                fill="currentColor"
+              />
+            </svg>
+            <span class="btn-text">PULAR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Telas de Estado -->
+      <div id="overlay-screen" class="overlay-screen">
+        <!-- Menu Inicial -->
+        <div id="screen-menu" class="panel screen-panel">
+          <div class="badge-pill">🦕 LEVI &amp; 🦅 ENZO</div>
+          <h1 class="game-title">DINO TRAIL <span>3D</span></h1>
+          <div class="hero-subtitle-tag">A Aventura de Levi e Enzo</div>
+          <p class="game-subtitle">
+            Ajude o corajoso <strong>Levi</strong> a libertar seu primo voador <strong>Enzo</strong> e juntos defenderem a <strong>Ilha de Massapê</strong>, no mundo jurássico do Ceará, contra o Rei T-Rex!
+          </p>
+          <div id="menu-hero-picker" class="hero-picker">
+            <button id="pick-menu-levi" class="hero-pick-btn active" type="button">
+              <span>🦕</span>
+              <strong>LEVI</strong>
+              <small>Rápido na trilha</small>
+            </button>
+            <button id="pick-menu-enzo" class="hero-pick-btn locked" type="button">
+              <span>🦅</span>
+              <strong>ENZO</strong>
+              <small id="pick-menu-enzo-sub">Liberte na Fase 1</small>
+            </button>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-play" class="primary-btn" type="button">▶ COMEÇAR JORNADA</button>
+            <button id="btn-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS (1-6)</button>
+          </div>
+          <div class="controls-hint">
+            <span>📱 Celular: Joystick + PULAR/VOAR + CLAVA · 🦕⇄🦅 Trocar Primo</span>
+            <span>⌨️ PC: WASD / Setas · Espaço (Pular/Voar) · E (Clava) · Q (Trocar)</span>
+          </div>
+        </div>
+
+        <!-- Seleção de Fases -->
+        <div id="screen-levels" class="panel screen-panel hidden">
+          <h2 class="panel-title">CAPÍTULOS DE MASSAPÊ (CE)</h2>
+          <div id="level-list" class="level-list"></div>
+          <button id="btn-back-menu" class="secondary-btn" type="button">⬅ VOLTAR</button>
+        </div>
+
+        <!-- Tela de História antes da Fase -->
+        <div id="screen-story" class="panel screen-panel story-panel hidden">
+          <div id="story-chapter" class="badge-pill gold">📖 CAPÍTULO 1 DE 6</div>
+          <h2 id="story-title" class="panel-title story-title">
+            <span id="story-stage-icon" class="story-stage-icon">🥚</span>
+            <span id="story-title-text">O Resgate do Primo Enzo!</span>
+          </h2>
+          <div class="story-cinema-box" aria-label="Filme animado da história">
+            <div class="cinema-film-strip top" aria-hidden="true"></div>
+            <div class="cinema-viewport">
+              <canvas id="story-movie-canvas" width="340" height="190"></canvas>
+              <div id="story-movie-scene" class="cinema-scene-badge">🎬 CENA 1/4</div>
+              <button id="btn-story-replay" class="cinema-replay-btn" type="button" title="Rever filme">
+                🔄
+              </button>
+              <div id="story-movie-caption" class="cinema-caption"></div>
+            </div>
+            <div class="cinema-progress-track">
+              <div id="story-movie-progress" class="cinema-progress-fill"></div>
+            </div>
+            <div class="cinema-film-strip bottom" aria-hidden="true"></div>
+          </div>
+          <div class="story-voice-bar">
+            <button id="btn-story-voice" class="voice-btn" type="button">
+              🎙️ Ouvir História
+            </button>
+            <button id="btn-voice-cycle" class="voice-name-btn" type="button" title="Trocar voz instalada">
+              <span id="story-voice-status" class="story-voice-status">Voz Feminina PT-BR</span>
+            </button>
+          </div>
+          <p id="story-text" class="story-text"></p>
+          <div id="story-mission" class="story-mission-box"></div>
+          <div id="story-hero-picker" class="hero-picker compact hidden">
+            <button id="pick-story-levi" class="hero-pick-btn active" type="button">
+              <span>🦕</span>
+              <strong>Jogar com Levi</strong>
+            </button>
+            <button id="pick-story-enzo" class="hero-pick-btn" type="button">
+              <span>🦅</span>
+              <strong>Jogar com Enzo</strong>
+            </button>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-start-story" class="primary-btn" type="button">▶ COMEÇAR AVENTURA!</button>
+            <button id="btn-story-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS</button>
+          </div>
+        </div>
+
+        <!-- Fase Concluída -->
+        <div id="screen-complete" class="panel screen-panel hidden">
+          <div class="badge-pill success">✨ PORTAL ATRAVESSADO!</div>
+          <h2 class="panel-title">MANDOU BEM, LEVI!</h2>
+          <p id="complete-desc" class="panel-desc"></p>
+          <div class="stat-box">
+            <span>PONTUAÇÃO DO LEVI</span>
+            <strong id="complete-score">0</strong>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="primary-btn" type="button">PRÓXIMO CAPÍTULO ➡</button>
+            <button id="btn-complete-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS</button>
+          </div>
+        </div>
+
+        <!-- Game Over -->
+        <div id="screen-gameover" class="panel screen-panel hidden">
+          <div class="badge-pill danger">💥 NÃO DESISTA, LEVI!</div>
+          <h2 class="panel-title">TENTE OUTRA VEZ!</h2>
+          <p class="panel-desc">A Ilha de Massapê precisa do seu pequeno herói! Levante e tente de novo, Levi!</p>
+          <div class="stat-box">
+            <span>PONTUAÇÃO</span>
+            <strong id="gameover-score">0</strong>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-retry" class="primary-btn" type="button">🔄 TENTAR DE NOVO</button>
+            <button id="btn-gameover-menu" class="secondary-btn" type="button">🏠 MENU</button>
+          </div>
+        </div>
+
+        <!-- Vitória Final -->
+        <div id="screen-victory" class="panel screen-panel hidden">
+          <div class="badge-pill gold">🏆 GUARDIÃO DE MASSAPÊ!</div>
+          <h2 class="panel-title">VITÓRIA DO LEVI!</h2>
+          <p class="panel-desc">
+            O Rei T-Rex foi derrotado! Graças à coragem do pequeno Levi e do primo Enzo, todos os tesouros foram salvos e a Ilha de Massapê, no mundo jurássico do Ceará, está em paz!
+          </p>
+          <div class="stat-box">
+            <span>PONTUAÇÃO FINAL DO LEVI</span>
+            <strong id="victory-score">0</strong>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-victory-replay" class="primary-btn" type="button">🦖 JOGAR NOVAMENTE</button>
+            <button id="btn-victory-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

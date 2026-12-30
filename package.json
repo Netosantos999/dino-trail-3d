@@ -1,0 +1,21 @@
+{
+  "name": "dino-trail-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dino Trail 3D - Jogo 3D estilo Donkey Kong de dinossauros em modo retrato",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
