@@ -116,14 +116,18 @@ export class StoryMovie {
     if (id === 3) return this._chapter3Scenes();
     if (id === 4) return this._chapter4Scenes();
     if (id === 5) return this._chapter5Scenes();
-    return this._chapter6Scenes();
+    if (id === 6) return this._chapter6Scenes();
+    if (id === 7) return this._chapter7Scenes();
+    if (id === 8) return this._chapter8Scenes();
+    if (id === 9) return this._chapter9Scenes();
+    return this._chapter10Scenes();
   }
 
   _chapter1Scenes() {
     return [
       {
         duration: 4.4,
-        caption: 'Na Ilha de Massapê (Ceará), Levi e Enzo brincavam com os 4 Ovos...',
+        caption: 'Em Massapê (CE), Levi, Enzo e a prima Noemi de Feiticeiro brincavam...',
         draw: (ctx, w, h, p, gt) => {
           this._drawSky(ctx, w, h, '#7ed9a9', '#e8f5b8', true);
           this._drawVolcanoBg(ctx, w, h, w * 0.76, h * 0.68, 0.85, false);
@@ -134,15 +138,16 @@ export class StoryMovie {
           this._drawMushroom(ctx, w * 0.26, h * 0.75, Math.abs(Math.sin(gt * 5)) * 0.25);
           // 4 Ovos no ninho
           for (let i = 0; i < 4; i++) {
-            this._drawEgg(ctx, w * (0.62 + i * 0.055), h * 0.72, '#ffe866', '#e09b16', 0.42);
+            this._drawEgg(ctx, w * (0.64 + i * 0.052), h * 0.72, '#ffe866', '#e09b16', 0.42);
           }
-          // Levi pulando feliz + Enzo voando em volta
+          // Levi pulando feliz + Noemi acenando + Enzo voando em volta
           const jumpY = Math.abs(Math.sin(gt * 4.5)) * 22;
-          this._drawLevi(ctx, w * 0.27, h * 0.63 - jumpY, 0.86, 'happy', gt);
+          this._drawLevi(ctx, w * 0.26, h * 0.63 - jumpY, 0.84, 'happy', gt);
+          this._drawNoemi(ctx, w * 0.41, h * 0.68, 0.84, 'happy', gt);
           this._drawEnzo(
             ctx,
-            w * 0.48 + Math.sin(gt * 2.5) * 18,
-            h * 0.42 + Math.cos(gt * 3.5) * 10,
+            w * 0.52 + Math.sin(gt * 2.5) * 18,
+            h * 0.4 + Math.cos(gt * 3.5) * 10,
             0.78,
             gt * 10,
             'happy'
@@ -194,7 +199,7 @@ export class StoryMovie {
       },
       {
         duration: 4.2,
-        caption: 'Levi partiu saltando pelos cogumelos para salvar Enzo!',
+        caption: 'Levi e Noemi partiram juntos pelos cogumelos para salvar Enzo!',
         draw: (ctx, w, h, p, gt) => {
           this._drawSky(ctx, w, h, '#87ddb2', '#eef7c3', true);
           this._drawVolcanoBg(ctx, w, h, w * 0.78, h * 0.68, 0.85, false);
@@ -207,6 +212,7 @@ export class StoryMovie {
 
           const lx = w * (0.14 + p * 0.62);
           const arc = p > 0.35 ? Math.sin(Math.min(1, (p - 0.35) / 0.65) * Math.PI) * 76 : 0;
+          this._drawNoemi(ctx, lx - 24, h * 0.7 - arc * 0.85, 0.82, 'run', gt);
           this._drawLevi(ctx, lx, h * 0.71 - arc, 0.86, 'hero', gt);
         }
       }
@@ -217,15 +223,16 @@ export class StoryMovie {
     return [
       {
         duration: 4.8,
-        caption: 'Juntos, Levi e Enzo chegaram às Ilhas do Pântano Mágico!',
+        caption: 'Levi, Enzo e a prima Noemi chegaram às Ilhas do Pântano Mágico!',
         draw: (ctx, w, h, p, gt) => {
           this._drawSky(ctx, w, h, '#1d3c47', '#4a7c7d', false);
           this._drawSwampWater(ctx, w, h, gt);
           this._drawSwampIsland(ctx, w * 0.25, h * 0.74, 62);
           this._drawSwampIsland(ctx, w * 0.75, h * 0.72, 56);
           this._drawEgg(ctx, w * 0.75, h * 0.62, '#ffb830', '#d95c00', 0.42, true);
-          this._drawLevi(ctx, w * 0.22, h * 0.66, 0.84, 'hero', gt);
-          this._drawEnzo(ctx, w * 0.35, h * 0.46 + Math.sin(gt * 4) * 8, 0.76, gt * 9, 'happy');
+          this._drawNoemi(ctx, w * 0.14, h * 0.67, 0.8, 'happy', gt);
+          this._drawLevi(ctx, w * 0.26, h * 0.66, 0.84, 'hero', gt);
+          this._drawEnzo(ctx, w * 0.38, h * 0.46 + Math.sin(gt * 4) * 8, 0.76, gt * 9, 'happy');
         }
       },
       {
@@ -506,6 +513,206 @@ export class StoryMovie {
     ];
   }
 
+  _chapter7Scenes() {
+    return [
+      {
+        duration: 4.6,
+        caption: 'Sob a Ilha de Massapê abre-se a Caverna dos Cristais Bioluminescentes!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#0b0c2b', '#1b2059', false);
+          this._drawGround(ctx, w, h, '#2c2f6e', '#171738');
+          this._drawBiolumCrystal(ctx, w * 0.2, h * 0.71, '#68f2ff', gt);
+          this._drawBiolumCrystal(ctx, w * 0.78, h * 0.71, '#d16bff', gt + 1.2);
+          this._drawBiolumCrystal(ctx, w * 0.56, h * 0.71, '#4cffd5', gt + 2.1);
+          this._drawNoemi(ctx, w * (0.16 + p * 0.16), h * 0.71, 0.8, 'run', gt);
+          this._drawLevi(ctx, w * (0.28 + p * 0.16), h * 0.71, 0.84, 'hero', gt);
+          this._drawEnzo(ctx, w * 0.42, h * 0.48 + Math.sin(gt * 4) * 8, 0.76, gt * 10, 'happy');
+        }
+      },
+      {
+        duration: 4.8,
+        caption: 'Pontes de cristal aparecem e somem no ritmo da música da caverna!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#0b0c2b', '#1b2059', false);
+          this._drawGround(ctx, w, h, '#2c2f6e', '#171738');
+          const beatA = Math.sin(gt * 3.2) >= 0;
+          ctx.fillStyle = beatA ? 'rgba(92, 240, 255, 0.92)' : 'rgba(92, 240, 255, 0.22)';
+          ctx.fillRect(w * 0.26, h * 0.54, 72, 11);
+          ctx.fillStyle = !beatA ? 'rgba(210, 107, 255, 0.92)' : 'rgba(210, 107, 255, 0.22)';
+          ctx.fillRect(w * 0.56, h * 0.46, 72, 11);
+          this._drawCrystalBat(ctx, w * (0.85 - p * 0.65), h * 0.28 + Math.sin(gt * 7) * 9, gt * 13);
+          this._drawLevi(ctx, w * (0.28 + p * 0.32), h * 0.52 - Math.abs(Math.sin(p * Math.PI * 2)) * 22, 0.8, 'run', gt);
+          this._drawEnzo(ctx, w * 0.22, h * 0.38, 0.72, gt * 11, 'happy');
+        }
+      },
+      {
+        duration: 4.4,
+        caption: 'Desviem dos morcegos-dino e resgatem os 7 Cristais Luminosos!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#10123b', '#272a6e', false);
+          this._drawGround(ctx, w, h, '#323882', '#171738');
+          this._drawPortal2D(ctx, w * 0.82, h * 0.71, true, gt);
+          this._drawBiolumCrystal(ctx, w * 0.6, h * 0.6, '#6bffea', gt);
+          this._drawCrystalBat(ctx, w * 0.48, h * 0.3, gt * 14);
+          this._drawLevi(ctx, w * (0.18 + p * 0.46), h * 0.71, 0.84, 'hero', gt);
+          this._drawEnzo(ctx, w * (0.25 + p * 0.46), h * 0.5, 0.76, gt * 11, 'happy');
+        }
+      }
+    ];
+  }
+
+  _chapter8Scenes() {
+    return [
+      {
+        duration: 4.6,
+        caption: 'Chegaram às Corredeiras do Rio Massapê, com águas rápidas e cachoeiras!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#286d8a', '#8fe3e8', true);
+          this._drawRiverRapids(ctx, w, h, gt);
+          this._drawSwampIsland(ctx, w * 0.2, h * 0.74, 46);
+          this._drawRaft(ctx, w * 0.56, h * 0.72, 62);
+          this._drawEgg(ctx, w * 0.56, h * 0.62, '#fff5fa', '#7ce8ff', 0.38, true);
+          this._drawLevi(ctx, w * 0.2, h * 0.66, 0.82, 'hero', gt);
+          this._drawEnzo(ctx, w * 0.34, h * 0.46 + Math.sin(gt * 4) * 8, 0.76, gt * 10, 'happy');
+        }
+      },
+      {
+        duration: 4.8,
+        caption: 'Cuidado! Os troncos afundam ao pisar e a correnteza empurra sem parar!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#286d8a', '#8fe3e8', true);
+          this._drawRiverRapids(ctx, w, h, gt);
+          const sink = p > 0.45 ? (p - 0.45) * 26 : 0;
+          this._drawRaft(ctx, w * 0.36, h * 0.72 + sink, 56);
+          this._drawRaft(ctx, w * 0.72, h * 0.68, 56);
+          const jump = p > 0.4 ? Math.sin(Math.min(1, (p - 0.4) / 0.55) * Math.PI) * 56 : 0;
+          this._drawLevi(ctx, w * (0.36 + Math.max(0, p - 0.4) * 0.52), h * 0.66 + sink * 0.5 - jump, 0.82, 'run', gt);
+          this._drawEnzo(ctx, w * 0.52, h * 0.42, 0.76, gt * 12, 'happy');
+        }
+      },
+      {
+        duration: 4.4,
+        caption: 'Saltem sobre as cachoeiras e coletem as 8 Pérolas do Rio!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#286d8a', '#8fe3e8', true);
+          this._drawRiverRapids(ctx, w, h, gt);
+          this._drawSwampIsland(ctx, w * 0.8, h * 0.72, 50);
+          this._drawPortal2D(ctx, w * 0.82, h * 0.58, true, gt);
+          this._drawEgg(ctx, w * 0.6, h * 0.56, '#fff5fa', '#7ce8ff', 0.42, true);
+          this._drawNoemi(ctx, w * (0.12 + p * 0.44), h * 0.66, 0.78, 'run', gt);
+          this._drawLevi(ctx, w * (0.22 + p * 0.46), h * 0.65, 0.82, 'hero', gt);
+          this._drawEnzo(ctx, w * (0.3 + p * 0.44), h * 0.44, 0.78, gt * 12, 'happy');
+        }
+      }
+    ];
+  }
+
+  _chapter9Scenes() {
+    return [
+      {
+        duration: 4.6,
+        caption: 'Entre nuvens douradas flutuam as Ruínas Antigas de Gravidade Lunar!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#422c6b', '#f2bd6b', true);
+          this._drawFloatingTemple(ctx, w * 0.25, h * 0.75, 78);
+          this._drawFloatingTemple(ctx, w * 0.75, h * 0.66, 76);
+          const moonJump = Math.abs(Math.sin(p * Math.PI)) * 68;
+          this._drawLevi(ctx, w * (0.25 + p * 0.48), h * 0.68 - moonJump, 0.82, 'hero', gt);
+          this._drawEnzo(ctx, w * 0.42, h * 0.36 + Math.sin(gt * 3) * 10, 0.76, gt * 8, 'happy');
+        }
+      },
+      {
+        duration: 4.8,
+        caption: 'Dê pulos gigantes na baixa gravidade antes que os blocos desabem!',
+        shake: (p) => (p > 0.55 && p < 0.75 ? 4 : 0),
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#422c6b', '#f2bd6b', true);
+          this._drawFloatingTemple(ctx, w * 0.2, h * 0.74, 58);
+          const drop = p > 0.55 ? (p - 0.55) * 90 : 0;
+          this._drawFloatingTemple(ctx, w * 0.52, h * 0.68 + drop, 54);
+          this._drawFloatingTemple(ctx, w * 0.82, h * 0.6, 58);
+          this._drawTotem2D(ctx, w * 0.8, h * 0.44, gt);
+          const arc = Math.sin(p * Math.PI) * 72;
+          this._drawLevi(ctx, w * (0.2 + p * 0.58), h * 0.66 - arc, 0.8, 'run', gt);
+        }
+      },
+      {
+        duration: 4.4,
+        caption: 'Desviem dos totens giratórios e salvem 8 Relíquias Ancestrais!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#422c6b', '#f2bd6b', true);
+          this._drawFloatingTemple(ctx, w * 0.5, h * 0.72, 180);
+          this._drawPortal2D(ctx, w * 0.8, h * 0.58, true, gt);
+          this._drawTotem2D(ctx, w * 0.52, h * 0.56, gt * 2);
+          this._drawEgg(ctx, w * 0.62, h * 0.54, '#ffe169', '#bf7a00', 0.4, true);
+          this._drawLevi(ctx, w * (0.2 + p * 0.42), h * 0.64, 0.82, 'hero', gt);
+          this._drawEnzo(ctx, w * 0.34, h * 0.4, 0.78, gt * 10, 'happy');
+        }
+      }
+    ];
+  }
+
+  _chapter10Scenes() {
+    return [
+      {
+        duration: 4.8,
+        caption: 'Acima da tempestade ergue-se a Fortaleza Celeste do Imperador Dino!',
+        shake: (p) => (p < 0.25 ? 5 : 0),
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#19132e', '#592347', false);
+          this._drawUpdraft2D(ctx, w * 0.26, h * 0.85, h * 0.35, gt);
+          this._drawFloatingTemple(ctx, w * 0.66, h * 0.68, 120);
+          this._drawSkyImperator(ctx, w * 0.72, h * 0.64, 0.86, true, gt);
+          this._drawLevi(ctx, w * 0.24, h * 0.74 - p * 44, 0.78, 'hero', gt);
+          this._drawEnzo(ctx, w * 0.36, h * 0.52 - p * 34, 0.76, gt * 12, 'happy');
+        }
+      },
+      {
+        duration: 5.0,
+        caption: 'Enzo deve voar alto para ativar os 4 Cristais Aéreos da fortaleza!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#19132e', '#592347', false);
+          this._drawFloatingTemple(ctx, w * 0.5, h * 0.76, 175);
+          this._drawWaterCrystal(ctx, w * 0.34, h * 0.3, p > 0.35, gt);
+          this._drawWaterCrystal(ctx, w * 0.68, h * 0.28, p > 0.7, gt + 1);
+          this._drawEnzo(ctx, w * (0.2 + p * 0.54), h * 0.32 + Math.sin(gt * 6) * 8, 0.84, gt * 14, 'happy');
+          this._drawLevi(ctx, w * 0.26, h * 0.68, 0.8, 'hero', gt);
+        }
+      },
+      {
+        duration: 5.0,
+        caption: 'E Levi usa a Clava de Osso para quebrar o escudo do Imperador no chão!',
+        shake: (p) => (p > 0.48 && p < 0.72 ? 8 : 0),
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#221536', '#752b4f', false);
+          this._drawFloatingTemple(ctx, w * 0.5, h * 0.76, 180);
+          const broken = p > 0.5;
+          this._drawSkyImperator(ctx, w * 0.68, h * 0.68, 0.96, !broken, gt);
+          this._drawLevi(ctx, w * (0.22 + Math.min(0.32, p * 0.6)), h * 0.68, 0.84, 'hero', gt);
+          if (broken) {
+            this._drawWaterSplash(ctx, w * 0.62, h * 0.54, (p - 0.5) * 2);
+          }
+        }
+      },
+      {
+        duration: 4.8,
+        caption: 'Conquistem as 9 Coroas Jurássicas e salvem Massapê para sempre!',
+        draw: (ctx, w, h, p, gt) => {
+          this._drawSky(ctx, w, h, '#2c2966', '#ffd269', true);
+          this._drawFloatingTemple(ctx, w * 0.5, h * 0.74, 185);
+          this._drawPortal2D(ctx, w * 0.8, h * 0.58, true, gt);
+          for (let i = 0; i < 3; i++) {
+            this._drawEgg(ctx, w * (0.54 + i * 0.065), h * 0.64, '#ffe852', '#ff8c00', 0.4, true);
+          }
+          const bounce = Math.abs(Math.sin(gt * 6)) * 18;
+          this._drawNoemi(ctx, w * 0.16, h * 0.68 - bounce * 0.6, 0.82, 'happy', gt);
+          this._drawLevi(ctx, w * 0.28, h * 0.66 - bounce, 0.86, 'happy', gt);
+          this._drawEnzo(ctx, w * 0.42, h * 0.46 + Math.sin(gt * 5) * 10, 0.82, gt * 12, 'happy');
+        }
+      }
+    ];
+  }
+
   /* ==========================================================================
    * Desenhadores Cartoon 2D (Levi Cabelo Branco, Enzo, Rei T-Rex, Cenários)
    * ========================================================================== */
@@ -778,6 +985,202 @@ export class StoryMovie {
     ctx.lineTo(8, 5);
     ctx.closePath();
     ctx.fill();
+
+    ctx.restore();
+  }
+
+  _drawNoemi(ctx, x, y, s, pose, gt) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    const step = pose === 'run' ? Math.sin(gt * 14) * 5.2 : 0;
+    const flutter = Math.sin(gt * 8.5) * 2.5;
+
+    // Cabelo longo ondulado preto-café fluindo atrás dos ombros
+    ctx.fillStyle = '#1b1412';
+    [
+      [-9, -24, 9.5],
+      [9, -24, 8.5],
+      [-12, -14, 7.8],
+      [-11, -3, 7.2],
+      [11, -13, 6.2],
+      [0, -29, 10.5],
+      [-5, -33, 7.5]
+    ].forEach(([cx, cy, r]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Bolsa transversal de couro atrás/quadril com mapas enrolados
+    ctx.fillStyle = '#f2e3c2';
+    ctx.fillRect(-15, -5, 4, 9);
+    ctx.fillRect(-11, -6, 4, 9);
+    ctx.fillStyle = '#7a4626';
+    ctx.beginPath();
+    ctx.roundRect(-16, 1, 10, 12, 3);
+    ctx.fill();
+
+    // Perninhas + meias dobradas creme + botas marrons
+    ctx.fillStyle = '#e6aa82';
+    ctx.fillRect(-6.5, 9 + step * 0.4, 4.8, 7.5);
+    ctx.fillRect(2, 9 - step * 0.4, 4.8, 7.5);
+    ctx.fillStyle = '#e6dac0';
+    ctx.fillRect(-7, 15 + step * 0.4, 5.8, 3);
+    ctx.fillRect(1.5, 15 - step * 0.4, 5.8, 3);
+    ctx.fillStyle = '#7a4d2c';
+    ctx.fillRect(-7.5, 17.5 + step * 0.4, 7, 5);
+    ctx.fillRect(1.5, 17.5 - step * 0.4, 7, 5);
+
+    // Shorts cáqui
+    ctx.fillStyle = '#7d6b4d';
+    ctx.fillRect(-8.5, 3, 17, 7);
+
+    // Camisa turquesa + colete bege com bolsos + alça transversal
+    ctx.fillStyle = '#1f8e94';
+    ctx.beginPath();
+    ctx.roundRect(-8.5, -12, 17, 17, 4.5);
+    ctx.fill();
+    ctx.fillStyle = '#d8c298';
+    ctx.fillRect(-8.5, -12, 5.5, 15);
+    ctx.fillRect(3, -12, 5.5, 15);
+    ctx.strokeStyle = '#7a4626';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(6, -11);
+    ctx.lineTo(-10, 5);
+    ctx.stroke();
+
+    // Bússola dourada pendurada no quadril
+    ctx.fillStyle = '#f2c846';
+    ctx.beginPath();
+    ctx.arc(7.5, 5, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff8e0';
+    ctx.beginPath();
+    ctx.arc(7.5, 5, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mini pterossauro dourado empoleirado no ombro esquerdo
+    ctx.save();
+    ctx.translate(-10, -14);
+    ctx.fillStyle = '#fcd572';
+    ctx.beginPath();
+    ctx.moveTo(0, -1);
+    ctx.lineTo(-7, -6 - flutter * 0.4);
+    ctx.lineTo(-2, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f29f35';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+    ctx.arc(-1, -4.2, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fcd572';
+    ctx.beginPath();
+    ctx.moveTo(-3.5, -4.5);
+    ctx.lineTo(-8.5, -3.5);
+    ctx.lineTo(-3.2, -2.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Rosto fofinho com pele dourada-rosada e bochechas coradas
+    ctx.fillStyle = '#e6aa82';
+    ctx.beginPath();
+    ctx.arc(2, -21, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f28782';
+    ctx.beginPath();
+    ctx.ellipse(5, -18, 2.4, 1.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Franjinha delicada + bandana turquesa com listra laranja + 2 penas listradas
+    ctx.fillStyle = '#1b1412';
+    ctx.beginPath();
+    ctx.arc(2, -26, 9, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2ea7a1';
+    ctx.fillRect(-8.5, -29.5, 20.5, 5.2);
+    ctx.fillStyle = '#e87a38';
+    ctx.fillRect(-8.5, -27.8, 20.5, 1.8);
+    // Laço traseiro da bandana
+    ctx.fillStyle = '#e87a38';
+    ctx.beginPath();
+    ctx.moveTo(-9, -27);
+    ctx.lineTo(-15, -29);
+    ctx.lineTo(-13, -24);
+    ctx.closePath();
+    ctx.fill();
+    // Penas creme com ponta marrom
+    ctx.fillStyle = '#f5ead2';
+    ctx.beginPath();
+    ctx.moveTo(4, -29);
+    ctx.lineTo(11, -42);
+    ctx.lineTo(8, -28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#804f29';
+    ctx.beginPath();
+    ctx.moveTo(8, -36);
+    ctx.lineTo(11, -42);
+    ctx.lineTo(9.5, -35);
+    ctx.closePath();
+    ctx.fill();
+
+    // Olho grande expressivo + brilho + sorriso feliz
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(6.5, -21.5, 3.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#26150d';
+    ctx.beginPath();
+    ctx.arc(7.1, -21.5, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(7.6, -22.2, 0.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(5.8, -17.5, 2.5, 0.15, Math.PI * 0.85);
+    ctx.stroke();
+
+    // Cajado de madeira bifurcado com concha espiral pendurada
+    ctx.save();
+    ctx.translate(10.5, -1);
+    ctx.rotate(pose === 'run' ? -0.3 + Math.sin(gt * 10) * 0.24 : -0.16);
+    ctx.strokeStyle = '#825530';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 15);
+    ctx.lineTo(0, -18);
+    ctx.moveTo(0, -13);
+    ctx.lineTo(-4.5, -18);
+    ctx.stroke();
+    ctx.strokeStyle = '#e6dac0';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -2);
+    ctx.lineTo(0, 4);
+    ctx.stroke();
+    // Conchinha amonite pendurada
+    ctx.strokeStyle = '#cbb384';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-4, -17);
+    ctx.lineTo(-4.5, -11);
+    ctx.stroke();
+    ctx.fillStyle = '#edd6a6';
+    ctx.strokeStyle = '#804f29';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(-4.5, -9.5, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   }
@@ -1134,5 +1537,103 @@ export class StoryMovie {
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(text, x, y + 2);
+  }
+
+  _drawBiolumCrystal(ctx, x, baseY, color, gt) {
+    const glow = 0.65 + Math.sin(gt * 4) * 0.25;
+    ctx.fillStyle = color;
+    ctx.globalAlpha = glow * 0.32;
+    ctx.beginPath();
+    ctx.arc(x, baseY - 20, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY - 40);
+    ctx.lineTo(x + 11, baseY - 12);
+    ctx.lineTo(x + 6, baseY);
+    ctx.lineTo(x - 6, baseY);
+    ctx.lineTo(x - 11, baseY - 12);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  _drawCrystalBat(ctx, x, y, flap) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#9c4dff';
+    ctx.beginPath();
+    ctx.moveTo(-18, Math.sin(flap) * 11);
+    ctx.lineTo(0, -2);
+    ctx.lineTo(18, -Math.sin(flap) * 11);
+    ctx.lineTo(0, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#5ef2ff';
+    ctx.beginPath();
+    ctx.arc(-4, 1, 2.2, 0, Math.PI * 2);
+    ctx.arc(4, 1, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawRiverRapids(ctx, w, h, gt) {
+    ctx.fillStyle = '#1b82a6';
+    ctx.fillRect(0, h * 0.66, w, h * 0.34);
+    ctx.fillStyle = 'rgba(215, 252, 255, 0.55)';
+    for (let i = 0; i < 8; i++) {
+      const rx = ((i * 62 - gt * 85) % (w + 60) + (w + 60)) % (w + 60) - 30;
+      ctx.fillRect(rx, h * (0.72 + (i % 4) * 0.055), 32, 4);
+    }
+  }
+
+  _drawFloatingTemple(ctx, x, y, width) {
+    ctx.fillStyle = '#d1a45a';
+    ctx.fillRect(x - width * 0.5, y - 6, width, 13);
+    ctx.fillStyle = '#8f6934';
+    ctx.fillRect(x - width * 0.44, y + 7, width * 0.88, 12);
+    ctx.fillStyle = '#f5d98e';
+    ctx.fillRect(x - width * 0.45, y - 9, width * 0.9, 4);
+  }
+
+  _drawTotem2D(ctx, x, baseY, gt) {
+    ctx.save();
+    ctx.translate(x, baseY);
+    ctx.fillStyle = '#b88644';
+    ctx.fillRect(-9, -46, 18, 46);
+    const barW = 24 + Math.cos(gt * 4) * 16;
+    ctx.fillStyle = '#ffe159';
+    ctx.fillRect(-barW, -32, barW * 2, 7);
+    ctx.restore();
+  }
+
+  _drawSkyImperator(ctx, x, baseY, s, shielded, gt) {
+    this._drawTRex(ctx, x, baseY, s, Math.sin(gt * 8) > 0 ? 0.8 : 0.2, 0, false);
+    // Coroa dourada do Imperador
+    ctx.save();
+    ctx.translate(x - 20 * s, baseY - 72 * s);
+    ctx.fillStyle = '#ffe14d';
+    ctx.beginPath();
+    ctx.moveTo(-10, 4);
+    ctx.lineTo(-8, -8);
+    ctx.lineTo(-2, 0);
+    ctx.lineTo(2, -10);
+    ctx.lineTo(8, 0);
+    ctx.lineTo(12, -8);
+    ctx.lineTo(14, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    if (shielded) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(110, 240, 255, 0.88)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x - 4 * s, baseY - 34 * s, 44 * s, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 }

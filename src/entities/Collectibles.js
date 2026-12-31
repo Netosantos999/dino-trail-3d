@@ -245,6 +245,112 @@ export class Collectibles {
       );
       shard.position.y = 0.62;
       holder.add(shard);
+    } else if (type === 'luminousCrystal') {
+      // Cristal Luminoso Bioluminescente (Fase 7)
+      burstColor = 0xd67bff;
+      haloColor = 0x5ef2ff;
+      const lum = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.46, 0),
+        new THREE.MeshStandardMaterial({
+          color: 0x62f5ff,
+          emissive: 0x7b2cff,
+          emissiveIntensity: 1.0,
+          roughness: 0.15,
+          metalness: 0.25,
+          flatShading: true
+        })
+      );
+      lum.scale.set(0.85, 1.48, 0.85);
+      lum.castShadow = true;
+      holder.add(lum);
+
+      const sub = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.26, 0),
+        new THREE.MeshStandardMaterial({
+          color: 0xe270ff,
+          emissive: 0x9c2eff,
+          emissiveIntensity: 1.0,
+          flatShading: true
+        })
+      );
+      sub.position.set(0.26, -0.15, 0.15);
+      sub.rotation.z = -0.45;
+      holder.add(sub);
+    } else if (type === 'pearlEgg') {
+      // Pérola do Rio (Fase 8)
+      burstColor = 0xa6f7ff;
+      haloColor = 0xffffff;
+      const pearl = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.42, 1),
+        new THREE.MeshStandardMaterial({
+          color: 0xf4ffff,
+          emissive: 0x45b8d9,
+          emissiveIntensity: 0.65,
+          roughness: 0.12,
+          metalness: 0.35,
+          flatShading: true
+        })
+      );
+      pearl.castShadow = true;
+      holder.add(pearl);
+    } else if (type === 'lunarRelic') {
+      // Relíquia Ancestral Lunar (Fase 9)
+      burstColor = 0xffe469;
+      haloColor = 0xc996ff;
+      const disc = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 0.18, 8),
+        new THREE.MeshStandardMaterial({
+          color: 0xffd74f,
+          emissive: 0xa66e00,
+          emissiveIntensity: 0.85,
+          metalness: 0.4,
+          roughness: 0.28,
+          flatShading: true
+        })
+      );
+      disc.rotation.x = Math.PI / 2;
+      disc.castShadow = true;
+      holder.add(disc);
+
+      const core = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 0),
+        new THREE.MeshStandardMaterial({
+          color: 0xd48cff,
+          emissive: 0x7c2eff,
+          emissiveIntensity: 0.95,
+          flatShading: true
+        })
+      );
+      holder.add(core);
+    } else if (type === 'skyCrown') {
+      // Coroa Jurássica Celeste (Fase 10)
+      burstColor = 0xffe85c;
+      haloColor = 0xffae2b;
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.44, 0.36, 0.28, 7),
+        new THREE.MeshStandardMaterial({
+          color: 0xffe042,
+          emissive: 0xc27800,
+          emissiveIntensity: 0.9,
+          metalness: 0.48,
+          roughness: 0.24,
+          flatShading: true
+        })
+      );
+      band.castShadow = true;
+      holder.add(band);
+
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.2, 0),
+        new THREE.MeshStandardMaterial({
+          color: 0x5ef2ff,
+          emissive: 0x16a8ff,
+          emissiveIntensity: 1.0,
+          flatShading: true
+        })
+      );
+      gem.position.y = 0.26;
+      holder.add(gem);
     } else {
       // Ovo Ancestral (Fase 6)
       burstColor = 0x6bff9e;
@@ -354,6 +460,69 @@ export class Collectibles {
     holder.add(aura);
 
     return holder;
+  }
+
+  /**
+   * Localiza o Ovo Secreto ativo mais próximo do jogador sem alocações no loop.
+   */
+  getNearestActiveSecret(pos, maxDist = 24, outInfo = null) {
+    let bestItem = null;
+    let bestDistSq = maxDist * maxDist;
+
+    for (let i = 0; i < this.items.length; i++) {
+      const item = this.items[i];
+      if (item.collected || !item.secretId) continue;
+      const dx = item.x - pos.x;
+      const dz = item.z - pos.z;
+      const dSq = dx * dx + dz * dz;
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        bestItem = item;
+      }
+    }
+
+    if (!bestItem) return null;
+    const dist = Math.sqrt(bestDistSq);
+    if (outInfo) {
+      outInfo.x = bestItem.x;
+      outInfo.y = bestItem.baseY;
+      outInfo.z = bestItem.z;
+      outInfo.dist = dist;
+      return outInfo;
+    }
+    return { x: bestItem.x, y: bestItem.baseY, z: bestItem.z, dist };
+  }
+
+  /**
+   * Pulso visual da Bússola de Exploradora da Noemi reaproveitando o burstPool pré-alocado.
+   */
+  spawnCompassPulse(px, py, pz, tx, ty, tz) {
+    const dx = tx - px;
+    const dy = ty - (py + 0.9);
+    const dz = tz - pz;
+    const len = Math.max(0.01, Math.hypot(dx, dy, dz));
+    const nx = dx / len;
+    const ny = dy / len;
+    const nz = dz / len;
+
+    let count = 0;
+    for (let i = 0; i < this.burstPool.length && count < 3; i++) {
+      const p = this.burstPool[i];
+      if (p.active) continue;
+      p.active = true;
+      p.life = 0.44;
+      p.mesh.material.color.setHex(count === 0 ? 0xffdf4d : 0x5ef2ff);
+      p.mesh.material.opacity = 1;
+      const spread = (count - 1) * 0.22;
+      p.mesh.position.set(px + nx * 0.75, py + 1.05, pz + nz * 0.75);
+      p.mesh.scale.setScalar(0.85 - count * 0.12);
+      p.mesh.visible = true;
+
+      p.vx = nx * 5.2 + -nz * spread;
+      p.vy = 2.4 + ny * 2.2;
+      p.vz = nz * 5.2 + nx * spread;
+      count++;
+    }
   }
 
   update(dt, elapsed, player, onCollectGoal, onCollectClub) {

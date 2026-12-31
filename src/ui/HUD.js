@@ -5,7 +5,7 @@ import { HubMinimap } from './HubMinimap.js';
  * botão de trocar entre Levi e Enzo, minimapa do Hub, pontuação, meta e botões rápidos.
  */
 export class HUD {
-  constructor({ onToggleMusic, onToggleMute, onPause, onSwapHero, onOpenChapters }) {
+  constructor({ onToggleMusic, onToggleMute, onPause, onSwapHero, onOpenChapters, onCenterCamera }) {
     this.root = document.getElementById('hud');
     this.jungleFrame = document.getElementById('jungle-frame');
     this.heartsEl = document.getElementById('hud-hearts');
@@ -27,6 +27,7 @@ export class HUD {
     this.toastEl = document.getElementById('hud-toast');
 
     this.btnHero = document.getElementById('btn-hero');
+    this.btnCamera = document.getElementById('btn-camera');
     this.btnChapters = document.getElementById('btn-chapters');
     this.btnMusic = document.getElementById('btn-music');
     this.btnMute = document.getElementById('btn-mute');
@@ -43,6 +44,13 @@ export class HUD {
       e.stopPropagation();
       onSwapHero?.();
     });
+
+    if (this.btnCamera) {
+      this.btnCamera.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onCenterCamera?.();
+      });
+    }
 
     if (this.btnChapters) {
       this.btnChapters.addEventListener('click', (e) => {
@@ -82,6 +90,9 @@ export class HUD {
     const isHub = mode === 'hub';
     this.root.classList.toggle('hub-mode', isHub);
     this.minimap.setVisible(isHub);
+    if (this.btnCamera) {
+      this.btnCamera.classList.toggle('hidden', !isHub);
+    }
     if (this.btnPause) {
       this.btnPause.textContent = isHub ? '🏠' : '🏝️';
       this.btnPause.title = isHub ? 'Voltar ao Menu Inicial' : 'Voltar à Ilha de Massapê';
@@ -92,14 +103,14 @@ export class HUD {
     }
   }
 
-  setHubInfo(secretsFound, secretsTotal) {
-    this.levelNameEl.textContent = 'ILHA DE MASSAPÊ';
-    this.updateGoal(secretsFound, secretsTotal, 'SEGREDOS', '✨', secretsFound >= secretsTotal);
+  setHubInfo(secretsFound, secretsTotal = 15) {
+    this.levelNameEl.textContent = 'MASSAPÊ & FEITICEIRO';
+    this.updateGoal(secretsFound, secretsTotal, 'SEGREDOS', '🥚', secretsFound >= secretsTotal);
     this.setSpecialStatus('');
   }
 
-  updateMinimap(playerPos, facingYaw, portals, elapsed) {
-    this.minimap.render(playerPos, facingYaw, portals, elapsed);
+  updateMinimap(playerPos, facingYaw, portals, elapsed, camYaw = 0) {
+    this.minimap.render(playerPos, facingYaw, portals, elapsed, camYaw);
   }
 
   setPortalPrompt(text, variant = '') {
@@ -116,13 +127,20 @@ export class HUD {
   setHeroButton(visible, activeHero = 'levi', canSwap = true) {
     this.btnHero.classList.toggle('hidden', !visible);
     this.btnHero.classList.toggle('enzo-active', activeHero === 'enzo');
+    this.btnHero.classList.toggle('noemi-active', activeHero === 'noemi');
     this.btnHero.classList.toggle('no-swap', !canSwap);
     this.btnHero.disabled = !canSwap;
+    const baseLabel =
+      activeHero === 'enzo'
+        ? '🦅 ENZO'
+        : activeHero === 'noemi'
+          ? '🧭 NOEMI'
+          : '🦕 LEVI';
     if (!canSwap) {
-      this.btnHero.textContent = activeHero === 'enzo' ? '🦅 ENZO' : '🦕 LEVI';
+      this.btnHero.textContent = baseLabel;
       this.btnHero.title = 'Herói ativo';
     } else {
-      this.btnHero.textContent = activeHero === 'enzo' ? '🦅 ENZO ⇄' : '🦕 LEVI ⇄';
+      this.btnHero.textContent = `${baseLabel} ⇄`;
       this.btnHero.title = 'Trocar Herói (Q)';
     }
   }

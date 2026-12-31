@@ -2,8 +2,9 @@ import * as THREE from 'three';
 
 const BOULDER_POOL_SIZE = 16;
 const FIREBALL_POOL_SIZE = 12;
-const PTERO_POOL_SIZE = 5;
+const PTERO_POOL_SIZE = 7;
 const SPIKELOG_POOL_SIZE = 6;
+const TOTEM_POOL_SIZE = 4;
 const DEBRIS_POOL_SIZE = 32;
 const FALLING_HAZARD_POOL_SIZE = 6;
 const WIND_STREAK_POOL_SIZE = 16;
@@ -29,6 +30,7 @@ export class Obstacles {
     this.fireballs = [];
     this.pteros = [];
     this.spikeLogs = [];
+    this.totems = [];
     this.debris = [];
     this.fallingHazards = [];
     this.windStreaks = [];
@@ -147,40 +149,61 @@ export class Obstacles {
       });
     }
 
-    const pteroBodyMat = new THREE.MeshStandardMaterial({ color: 0x7b47c9, flatShading: true });
-    const pteroWingMat = new THREE.MeshStandardMaterial({
-      color: 0x9b6ae0,
-      side: THREE.DoubleSide,
-      flatShading: true
-    });
-    const beakMat = new THREE.MeshStandardMaterial({ color: 0xffbe3b, flatShading: true });
+    this._flyerMats = {
+      pteroBody: new THREE.MeshStandardMaterial({ color: 0x7b47c9, flatShading: true }),
+      pteroWing: new THREE.MeshStandardMaterial({
+        color: 0x9b6ae0,
+        side: THREE.DoubleSide,
+        flatShading: true
+      }),
+      pteroBeak: new THREE.MeshStandardMaterial({ color: 0xffbe3b, flatShading: true }),
+      batBody: new THREE.MeshStandardMaterial({
+        color: 0x2f1d59,
+        emissive: 0x1a0d38,
+        emissiveIntensity: 0.6,
+        flatShading: true
+      }),
+      batWing: new THREE.MeshStandardMaterial({
+        color: 0x5c2ecc,
+        emissive: 0x2a0f70,
+        emissiveIntensity: 0.55,
+        side: THREE.DoubleSide,
+        flatShading: true
+      }),
+      batBeak: new THREE.MeshStandardMaterial({
+        color: 0x5ef2ff,
+        emissive: 0x1cd4ff,
+        emissiveIntensity: 0.9,
+        flatShading: true
+      })
+    };
 
     for (let i = 0; i < PTERO_POOL_SIZE; i++) {
       const holder = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 1.05), pteroBodyMat);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 1.05), this._flyerMats.pteroBody);
       body.castShadow = true;
       holder.add(body);
 
-      const head = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.72, 4), beakMat);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.72, 4), this._flyerMats.pteroBeak);
       head.rotation.x = Math.PI / 2;
       head.position.set(0, 0.12, 0.75);
       holder.add(head);
 
-      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 4), pteroBodyMat);
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 4), this._flyerMats.pteroBody);
       crest.rotation.x = -Math.PI / 3;
       crest.position.set(0, 0.28, 0.28);
       holder.add(crest);
 
       const leftWingPivot = new THREE.Group();
       leftWingPivot.position.set(-0.22, 0.08, 0.05);
-      const leftWing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.58), pteroWingMat);
+      const leftWing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.58), this._flyerMats.pteroWing);
       leftWing.position.x = -0.58;
       leftWingPivot.add(leftWing);
       holder.add(leftWingPivot);
 
       const rightWingPivot = new THREE.Group();
       rightWingPivot.position.set(0.22, 0.08, 0.05);
-      const rightWing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.58), pteroWingMat);
+      const rightWing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.58), this._flyerMats.pteroWing);
       rightWing.position.x = 0.58;
       rightWingPivot.add(rightWing);
       holder.add(rightWingPivot);
@@ -190,7 +213,13 @@ export class Obstacles {
 
       this.pteros.push({
         active: false,
+        variant: 'ptero',
         mesh: holder,
+        body,
+        head,
+        crest,
+        leftWing,
+        rightWing,
         leftWingPivot,
         rightWingPivot,
         z: 0,
@@ -201,6 +230,56 @@ export class Obstacles {
         phase: 0,
         x: 0,
         y: 0
+      });
+    }
+
+    // Pool de Totens Giratórios das Ruínas Antigas (Fase 9)
+    const totemBaseMat = new THREE.MeshStandardMaterial({ color: 0xc29b57, flatShading: true });
+    const totemBeamMat = new THREE.MeshStandardMaterial({
+      color: 0xffd24a,
+      emissive: 0xa66400,
+      emissiveIntensity: 0.65,
+      flatShading: true
+    });
+    const totemGemMat = new THREE.MeshStandardMaterial({
+      color: 0xd46eff,
+      emissive: 0x7a1fd4,
+      emissiveIntensity: 0.9,
+      flatShading: true
+    });
+    for (let i = 0; i < TOTEM_POOL_SIZE; i++) {
+      const holder = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 1.5, 7), totemBaseMat);
+      post.position.y = 0.75;
+      post.castShadow = true;
+      holder.add(post);
+
+      const spinner = new THREE.Group();
+      spinner.position.y = 0.92;
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.28, 0.28), totemBeamMat);
+      beam.castShadow = true;
+      spinner.add(beam);
+
+      [-2.25, 2.25].forEach((bx) => {
+        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), totemGemMat);
+        orb.position.x = bx;
+        spinner.add(orb);
+      });
+      holder.add(spinner);
+
+      holder.visible = false;
+      this.group.add(holder);
+
+      this.totems.push({
+        active: false,
+        mesh: holder,
+        spinner,
+        x: 0,
+        y: 0,
+        z: 0,
+        halfArm: 2.35,
+        rotSpeed: 1.7,
+        angle: 0
       });
     }
 
@@ -370,6 +449,10 @@ export class Obstacles {
       p.active = false;
       p.mesh.visible = false;
     });
+    this.totems.forEach((t) => {
+      t.active = false;
+      t.mesh.visible = false;
+    });
     this.spikeLogs.forEach((l) => {
       l.active = false;
       l.mesh.visible = false;
@@ -412,6 +495,13 @@ export class Obstacles {
       const p = this.pteros[i];
       const spec = pteroSpecs[i];
       p.active = true;
+      p.variant = spec.variant || 'ptero';
+      const isBat = p.variant === 'bat';
+      p.body.material = isBat ? this._flyerMats.batBody : this._flyerMats.pteroBody;
+      p.crest.material = isBat ? this._flyerMats.batBody : this._flyerMats.pteroBody;
+      p.head.material = isBat ? this._flyerMats.batBeak : this._flyerMats.pteroBeak;
+      p.leftWing.material = isBat ? this._flyerMats.batWing : this._flyerMats.pteroWing;
+      p.rightWing.material = isBat ? this._flyerMats.batWing : this._flyerMats.pteroWing;
       p.z = spec.z;
       p.centerX = spec.centerX ?? 0;
       p.baseY = spec.y;
@@ -422,6 +512,21 @@ export class Obstacles {
       p.y = p.baseY;
       p.mesh.position.set(p.x, p.y, p.z);
       p.mesh.visible = true;
+    }
+
+    const totemSpecs = levelBuilder.totemSpecs || [];
+    for (let i = 0; i < Math.min(this.totems.length, totemSpecs.length); i++) {
+      const t = this.totems[i];
+      const spec = totemSpecs[i];
+      t.active = true;
+      t.x = spec.x;
+      t.y = spec.y;
+      t.z = spec.z;
+      t.rotSpeed = spec.rotSpeed ?? 1.7;
+      t.angle = i * 1.1;
+      t.mesh.position.set(t.x, t.y, t.z);
+      t.spinner.rotation.y = t.angle;
+      t.mesh.visible = true;
     }
   }
 
@@ -597,9 +702,17 @@ export class Obstacles {
       const vx = p.x - prevX;
       p.mesh.rotation.y = vx >= 0 ? Math.PI / 2 : -Math.PI / 2;
 
-      const flap = Math.sin(elapsed * 12 + p.phase) * 0.65;
+      const flap = Math.sin(elapsed * (p.variant === 'bat' ? 16 : 12) + p.phase) * 0.65;
       p.leftWingPivot.rotation.z = flap;
       p.rightWingPivot.rotation.z = -flap;
+    }
+
+    // Totens giratórios das Ruínas Antigas (Fase 9)
+    for (let i = 0; i < this.totems.length; i++) {
+      const t = this.totems[i];
+      if (!t.active) continue;
+      t.angle += t.rotSpeed * dt;
+      t.spinner.rotation.y = t.angle;
     }
 
     // Ondas de choque circulares (Fase 6)
@@ -882,6 +995,29 @@ export class Obstacles {
       ) {
         onHit?.();
         return;
+      }
+    }
+
+    // Totens giratórios antigos (Fase 9)
+    for (let i = 0; i < this.totems.length; i++) {
+      const t = this.totems[i];
+      if (!t.active) continue;
+      const dx = px - t.x;
+      const dz = pz - t.z;
+      const dirX = Math.cos(t.angle);
+      const dirZ = -Math.sin(t.angle);
+      const proj = dx * dirX + dz * dirZ;
+      const perp = Math.abs(-dx * dirZ + dz * dirX);
+      if (Math.abs(proj) <= t.halfArm && perp < 0.54 && py < t.y + 1.32 && py + 1.3 > t.y + 0.45) {
+        if (clubActive) {
+          t.active = false;
+          t.mesh.visible = false;
+          this._spawnShards(t.x, t.y + 1.0, t.z, 0xffd24a);
+          onSmash?.(t.x, t.y + 1.0, t.z, 220);
+        } else {
+          onHit?.();
+          return;
+        }
       }
     }
   }

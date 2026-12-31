@@ -11,6 +11,7 @@ export class SoundFX {
     this.musicState = 'silent'; // 'silent' | 'menu' | 'explore' | 'club' | 'danger'
     this.stepIndex = 0;
     this.nextStepTime = 0;
+    this.currentStepDur = 0.25;
     this.schedulerId = null;
 
     this.lastStepSoundTime = 0;
@@ -460,12 +461,31 @@ export class SoundFX {
             ? 98
             : 120;
     const stepDur = 60 / bpm / 2;
+    this.currentStepDur = stepDur;
 
     while (this.nextStepTime < now + 0.14) {
       this._scheduleMusicStep(this.stepIndex % 16, this.nextStepTime, stepDur);
       this.nextStepTime += stepDur;
       this.stepIndex = (this.stepIndex + 1) % 16;
     }
+  }
+
+  /**
+   * Fase rítmica determinística (0..2) sincronizada com a batida da música
+   * (e fallback suave caso o som esteja no mudo, para nunca travar a Fase 7).
+   */
+  getRhythmCycle(elapsed) {
+    if (
+      !this.muted &&
+      this.musicEnabled &&
+      this.musicState !== 'silent' &&
+      this.ctx &&
+      this.ctx.state === 'running'
+    ) {
+      const barDur = Math.max(0.4, this.currentStepDur * 8);
+      return (this.ctx.currentTime / barDur) % 2;
+    }
+    return (elapsed * 0.44) % 2;
   }
 
   _scheduleMusicStep(step, t, stepDur) {
@@ -839,5 +859,51 @@ export class SoundFX {
   playShieldBreak() {
     this._noise(0.18, 1800, 0.15);
     this._tone(720, 280, 0.22, 'triangle', 0.14);
+  }
+
+  playHubSecret() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((n, idx) => {
+      this._tone(n, n * 1.03, 0.2, 'triangle', 0.15, idx * 0.06);
+    });
+  }
+
+  playRhythmChime(active = true) {
+    this._tone(active ? 659.25 : 440, active ? 880 : 392, 0.14, 'sine', 0.07);
+  }
+
+  playSinkSplash() {
+    this._noise(0.24, 720, 0.14);
+    this._tone(240, 140, 0.2, 'sine', 0.11);
+  }
+
+  playCrumble() {
+    this._noise(0.28, 360, 0.18);
+    this._tone(140, 62, 0.24, 'sawtooth', 0.13);
+  }
+
+  playAirCrystal() {
+    this._tone(659.25, 987.77, 0.15, 'sine', 0.16);
+    this._tone(987.77, 1318.5, 0.22, 'triangle', 0.14, 0.07);
+  }
+
+  playSkyShieldBreak() {
+    this._noise(0.32, 2200, 0.22);
+    this._tone(880, 220, 0.28, 'sawtooth', 0.16);
+    this._tone(587.33, 1174.66, 0.26, 'triangle', 0.15, 0.1);
+  }
+
+  playCameraSnap() {
+    this._tone(420, 620, 0.08, 'sine', 0.08);
+  }
+
+  playNoemiSwap() {
+    this._tone(587.33, 880, 0.1, 'sine', 0.13);
+    this._tone(880, 1174.66, 0.14, 'triangle', 0.11, 0.07);
+  }
+
+  playCompassPulse() {
+    this._tone(987.77, 1318.5, 0.09, 'sine', 0.065);
+    this._tone(1318.5, 1567.98, 0.11, 'sine', 0.045, 0.05);
   }
 }

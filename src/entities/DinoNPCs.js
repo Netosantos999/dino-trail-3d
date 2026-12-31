@@ -12,6 +12,7 @@ export class DinoNPCs {
     this.scene.add(this.group);
 
     this.npcs = [];
+    this.colliders = [];
   }
 
   clear() {
@@ -24,6 +25,11 @@ export class DinoNPCs {
       });
     }
     this.npcs = [];
+    this.colliders = [];
+  }
+
+  getColliders() {
+    return this.colliders;
   }
 
   buildForLevel(levelBuilder) {
@@ -34,6 +40,23 @@ export class DinoNPCs {
       const built = this._buildDinoModel(a.species);
       built.root.position.set(a.x, a.y, a.z);
       built.root.rotation.y = a.yaw ?? 0;
+
+      const bodyRadius =
+        a.species === 'brachiosaurus'
+          ? 1.15
+          : a.species === 'ankylosaurus'
+            ? 0.92
+            : a.species === 'triceratops' || a.species === 'stegosaurus'
+              ? 0.82
+              : 0.6;
+      this.colliders.push({
+        x: a.x,
+        z: a.z,
+        radius: bodyRadius,
+        bottomY: a.y - 0.5,
+        topY: a.y + (a.species === 'brachiosaurus' ? 4.2 : 2.1),
+        climbable: false
+      });
 
       if (a.isGuide) {
         const ledge = new THREE.Mesh(

@@ -1,7 +1,12 @@
 import * as THREE from 'three';
 import { LEVEL_CONFIGS } from './LevelBuilder.js';
 
-const HUB_RADIUS = 25.5;
+const HUB_RADIUS = 33.5;
+const HUB_CENTER_Z = -6.0;
+const FEITICEIRO_CX = -46.5;
+const FEITICEIRO_CZ = 8.0;
+const FEITICEIRO_RADIUS = 12.2;
+export const HUB_SECRETS_TOTAL = 15;
 
 const ZONE_THEMES = {
   jungle: {
@@ -51,6 +56,46 @@ const ZONE_THEMES = {
     hemiGround: 0x4d1512,
     dirColor: 0xff9b5e,
     moteColor: 0xff6e24
+  },
+  crystals: {
+    sky: 0x161942,
+    fog: 0x282966,
+    hemiSky: 0xa6baff,
+    hemiGround: 0x2a1a4a,
+    dirColor: 0xb8f2ff,
+    moteColor: 0x6ef7ff
+  },
+  river: {
+    sky: 0x5bb2c9,
+    fog: 0x9ae0e6,
+    hemiSky: 0xdffeff,
+    hemiGround: 0x1d5963,
+    dirColor: 0xfff1c9,
+    moteColor: 0xa6f7ff
+  },
+  ruins: {
+    sky: 0x553b82,
+    fog: 0xe6b467,
+    hemiSky: 0xffe9b8,
+    hemiGround: 0x6e4f28,
+    dirColor: 0xffe296,
+    moteColor: 0xffe875
+  },
+  fortress: {
+    sky: 0x20183d,
+    fog: 0x57264f,
+    hemiSky: 0xd6c7ff,
+    hemiGround: 0x3b1f40,
+    dirColor: 0xffd578,
+    moteColor: 0xffde6b
+  },
+  feiticeiro: {
+    sky: 0x7ad6c4,
+    fog: 0xb6ede0,
+    hemiSky: 0xeafff9,
+    hemiGround: 0x2b6147,
+    dirColor: 0xfff0ba,
+    moteColor: 0x9effdb
   }
 };
 
@@ -64,7 +109,7 @@ export const HUB_PORTAL_SPECS = [
     y: 0.6,
     z: -2.5,
     yaw: 0.65,
-    exitX: -7.8,
+    exitX: -7.6,
     exitY: 0.6,
     exitZ: -0.2,
     ringColor: 0x58e867,
@@ -90,13 +135,13 @@ export const HUB_PORTAL_SPECS = [
     levelIndex: 2,
     zone: 'volcano',
     shortLabel: '3 · Vulcão',
-    x: -12.5,
+    x: -13.5,
     y: 2.8,
-    z: -16.5,
-    yaw: 0.35,
-    exitX: -10.6,
+    z: -15.5,
+    yaw: 0.38,
+    exitX: -11.4,
     exitY: 2.8,
-    exitZ: -13.3,
+    exitZ: -12.3,
     ringColor: 0xff5a2b,
     themeColor: 0xc94122
   },
@@ -105,13 +150,13 @@ export const HUB_PORTAL_SPECS = [
     levelIndex: 3,
     zone: 'canyon',
     shortLabel: '4 · Ventos',
-    x: 12.5,
+    x: 13.5,
     y: 4.0,
-    z: -16.5,
-    yaw: -0.35,
-    exitX: 10.6,
+    z: -15.5,
+    yaw: -0.38,
+    exitX: 11.4,
     exitY: 4.0,
-    exitZ: -13.2,
+    exitZ: -12.3,
     ringColor: 0x4ee2ff,
     themeColor: 0x39a8d6
   },
@@ -122,11 +167,11 @@ export const HUB_PORTAL_SPECS = [
     shortLabel: '5 · Gelo',
     x: 0.0,
     y: 2.4,
-    z: -18.5,
+    z: -17.5,
     yaw: 0.0,
     exitX: 0.0,
     exitY: 2.4,
-    exitZ: -15.0,
+    exitZ: -14.2,
     ringColor: 0x99f2ff,
     themeColor: 0x6cd0f5
   },
@@ -137,20 +182,80 @@ export const HUB_PORTAL_SPECS = [
     shortLabel: '6 · Rei T-Rex',
     x: 0.0,
     y: 6.2,
-    z: -31.5,
+    z: -30.5,
     yaw: 0.0,
     exitX: 0.0,
     exitY: 6.2,
-    exitZ: -27.8,
+    exitZ: -26.8,
     ringColor: 0xffe04a,
     themeColor: 0xd94426
+  },
+  {
+    levelId: 7,
+    levelIndex: 6,
+    zone: 'crystals',
+    shortLabel: '7 · Cristais',
+    x: -21.5,
+    y: 1.4,
+    z: -7.5,
+    yaw: 0.95,
+    exitX: -18.3,
+    exitY: 1.4,
+    exitZ: -5.8,
+    ringColor: 0x9d6bff,
+    themeColor: 0x5d2ed9
+  },
+  {
+    levelId: 8,
+    levelIndex: 7,
+    zone: 'river',
+    shortLabel: '8 · Rio Massapê',
+    x: 21.5,
+    y: 1.0,
+    z: 4.5,
+    yaw: -0.9,
+    exitX: 18.2,
+    exitY: 1.0,
+    exitZ: 3.4,
+    ringColor: 0x5ce8ff,
+    themeColor: 0x1693b8
+  },
+  {
+    levelId: 9,
+    levelIndex: 8,
+    zone: 'ruins',
+    shortLabel: '9 · Ruínas',
+    x: -18.5,
+    y: 5.2,
+    z: -26.5,
+    yaw: 0.42,
+    exitX: -16.8,
+    exitY: 5.2,
+    exitZ: -23.3,
+    ringColor: 0xffe470,
+    themeColor: 0xb88628
+  },
+  {
+    levelId: 10,
+    levelIndex: 9,
+    zone: 'fortress',
+    shortLabel: '10 · Fortaleza',
+    x: 18.5,
+    y: 7.6,
+    z: -27.5,
+    yaw: -0.42,
+    exitX: 16.8,
+    exitY: 7.6,
+    exitZ: -24.2,
+    ringColor: 0xffd24a,
+    themeColor: 0x8d2eb8
   }
 ];
 
 /**
  * Constrói o Mundo Semiaberto Central (Ilha de Massapê — HUB_ISLAND)
- * otimizado para 60 FPS em modo retrato 9:16, com 6 regiões temáticas,
- * portais interativos com progresso e segredos para Levi e Enzo.
+ * otimizado para 60 FPS em modo retrato 9:16, com 10 regiões/portais,
+ * colisores sólidos, pedras/platôs escaláveis, 12 Ovos Secretos e suporte a Raycaster anti-oclusão.
  */
 export class HubBuilder {
   constructor(scene, sharedEnv) {
@@ -168,8 +273,8 @@ export class HubBuilder {
       name: 'Ilha de Massapê (Ceará)',
       shortName: 'Ilha de Massapê',
       goalLabel: 'SEGREDOS',
-      goalIcon: '✨',
-      goalCount: 5,
+      goalIcon: '🥚',
+      goalCount: HUB_SECRETS_TOTAL,
       collectibleType: 'goldEgg',
       hasLava: false,
       hasSwampWater: false,
@@ -183,9 +288,11 @@ export class HubBuilder {
       moteType: 'pollen'
     };
 
-    // Superfícies & interações compatíveis com Player, DinoNPCs, Collectibles e Challenges
+    // Superfícies & colisores sólidos/escaláveis
     this.surfaceBoxes = [];
     this.surfaceDiscs = [];
+    this.solidColliders = []; // { x, z, radius, bottomY, topY, climbable }
+    this.occluderMeshes = []; // Lista filtrada de malhas grandes para anti-oclusão da câmera
     this.movingPlatforms = [];
     this.bouncePads = [];
     this.updrafts = [];
@@ -210,8 +317,11 @@ export class HubBuilder {
     this.smokePuffs = [];
     this.waterMeshes = [];
     this.lavaMeshes = [];
+    this.waterfallCurtains = [];
+    this.campEmbers = [];
+    this.signPosts = [];
 
-    this._spawnPos = new THREE.Vector3(0, 0.25, 8.2);
+    this._spawnPos = new THREE.Vector3(0, 0.25, 8.6);
 
     // Cores pré-alocadas para transição suave de atmosfera entre biomas (zero GC no loop)
     this._currentZone = 'jungle';
@@ -248,6 +358,8 @@ export class HubBuilder {
 
     this.surfaceBoxes = [];
     this.surfaceDiscs = [];
+    this.solidColliders = [];
+    this.occluderMeshes = [];
     this.movingPlatforms = [];
     this.bouncePads = [];
     this.updrafts = [];
@@ -265,6 +377,9 @@ export class HubBuilder {
     this.smokePuffs = [];
     this.waterMeshes = [];
     this.lavaMeshes = [];
+    this.waterfallCurtains = [];
+    this.campEmbers = [];
+    this.signPosts = [];
   }
 
   build(saveData, unlockAll = false) {
@@ -280,7 +395,7 @@ export class HubBuilder {
     this._cMote.setHex(jt.moteColor);
 
     this.scene.background = new THREE.Color(jt.sky);
-    this.scene.fog = new THREE.Fog(jt.fog, 42, 132);
+    this.scene.fog = new THREE.Fog(jt.fog, 42, 138);
     this.hemiLight.color.copy(this._cHemiSky);
     this.hemiLight.groundColor.copy(this._cHemiGround);
     this.hemiLight.intensity = 1.08;
@@ -298,6 +413,12 @@ export class HubBuilder {
     this._buildRegion4Canyon();
     this._buildRegion5Ice();
     this._buildRegion6Crater();
+    this._buildRegion7Crystals();
+    this._buildRegion8River();
+    this._buildRegion9Ruins();
+    this._buildRegion10Fortress();
+    this._buildClimbableRockAreas();
+    this._buildFeiticeiroIsland();
     this._buildDistantScenery();
     this._buildPortals(saveData, unlockAll);
     this._populateNPCsAndSecrets(saveData);
@@ -310,7 +431,7 @@ export class HubBuilder {
   }
 
   /* ==========================================================================
-   * Helpers de Geometria & Superfícies
+   * Helpers de Geometria, Superfícies & Colisores Sólidos / Escaláveis
    * ========================================================================== */
 
   _addBox({
@@ -351,6 +472,9 @@ export class HubBuilder {
     slab.receiveShadow = true;
     slab.castShadow = isOneWay;
     this.worldGroup.add(slab);
+    if (!isOneWay) {
+      this.occluderMeshes.push(slab);
+    }
 
     if (edgeHex !== null) {
       const eMat = new THREE.MeshStandardMaterial({ color: edgeHex, roughness: 0.86, flatShading: true });
@@ -373,6 +497,7 @@ export class HubBuilder {
       base.position.set(cx, midY - 2.7, cz);
       base.rotation.set(pitchX, 0, rollZ);
       this.worldGroup.add(base);
+      this.occluderMeshes.push(base);
     } else if (isOneWay) {
       const col = new THREE.Mesh(
         new THREE.CylinderGeometry(0.32, 0.48, 3.8, 6),
@@ -415,6 +540,9 @@ export class HubBuilder {
     mesh.position.set(cx, y - thickness * 0.5, cz);
     mesh.receiveShadow = true;
     this.worldGroup.add(mesh);
+    if (!isOneWay && thickness >= 2.0) {
+      this.occluderMeshes.push(mesh);
+    }
 
     const cap = new THREE.Mesh(
       new THREE.CylinderGeometry(radius * 0.98, radius, 0.24, 12),
@@ -432,6 +560,48 @@ export class HubBuilder {
     this.surfaceDiscs.push({ cx, cz, y, radius, material, isOneWay, safeMargin });
   }
 
+  _addClimbableRock({
+    x,
+    z,
+    bottomY = 0,
+    topY = 1.2,
+    radius = 1.6,
+    sideHex = 0x666057,
+    topHex = 0x7d766b,
+    climbable = true
+  }) {
+    const height = Math.max(0.35, topY - bottomY);
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.92, radius * 1.06, height, 8),
+      new THREE.MeshStandardMaterial({ color: sideHex, roughness: 0.92, flatShading: true })
+    );
+    body.position.set(x, bottomY + height * 0.5, z);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    this.worldGroup.add(body);
+
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.94, radius * 0.96, 0.18, 8),
+      new THREE.MeshStandardMaterial({ color: topHex, roughness: 0.88, flatShading: true })
+    );
+    cap.position.set(x, topY - 0.08, z);
+    cap.receiveShadow = true;
+    this.worldGroup.add(cap);
+
+    if (height >= 1.1 || radius >= 1.5) {
+      this.occluderMeshes.push(body);
+    }
+
+    this.solidColliders.push({
+      x,
+      z,
+      radius: radius * 0.96,
+      bottomY,
+      topY,
+      climbable
+    });
+  }
+
   _addPalmTree(x, y, z, scale = 1) {
     const group = new THREE.Group();
     group.position.set(x, y, z);
@@ -447,16 +617,30 @@ export class HubBuilder {
 
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x40a63b, flatShading: true });
     const leafGeo = new THREE.BoxGeometry(1.5, 0.1, 0.42);
+    const canopyHolder = new THREE.Group();
+    canopyHolder.position.y = 3.25;
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       const leaf = new THREE.Mesh(leafGeo, leafMat);
-      leaf.position.set(Math.cos(a) * 0.82, 3.25, Math.sin(a) * 0.82);
+      leaf.position.set(Math.cos(a) * 0.82, 0, Math.sin(a) * 0.82);
       leaf.rotation.y = -a;
       leaf.rotation.z = -0.26;
-      group.add(leaf);
+      canopyHolder.add(leaf);
     }
+    group.add(canopyHolder);
 
     this.worldGroup.add(group);
+    this.occluderMeshes.push(canopyHolder);
+
+    // Colisor sólido no tronco da árvore
+    this.solidColliders.push({
+      x,
+      z,
+      radius: 0.42 * scale,
+      bottomY: y,
+      topY: y + 3.4 * scale,
+      climbable: false
+    });
   }
 
   _addFernAndRock(x, y, z, hasRock = true) {
@@ -473,18 +657,21 @@ export class HubBuilder {
       blade.rotation.x = Math.sin(a) * 0.52;
       group.add(blade);
     }
+    this.worldGroup.add(group);
 
     if (hasRock) {
-      const rock = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.45, 0),
-        new THREE.MeshStandardMaterial({ color: 0x6b7068, flatShading: true })
-      );
-      rock.scale.set(1.2, 0.75, 1.0);
-      rock.position.set(0.45, 0.22, -0.25);
-      group.add(rock);
+      // Degrau natural escalável no lugar de pedra fantasma
+      this._addClimbableRock({
+        x: x + 0.55,
+        z: z - 0.25,
+        bottomY: y - 0.1,
+        topY: y + 0.46,
+        radius: 0.72,
+        sideHex: 0x62675f,
+        topHex: 0x7a8076,
+        climbable: true
+      });
     }
-
-    this.worldGroup.add(group);
   }
 
   _addBounceMushroom(x, y, z, impulse = 15.2, isGeyser = false) {
@@ -553,14 +740,44 @@ export class HubBuilder {
     });
   }
 
+  _addUpdraftColumn(x, yBottom, yTop, z, radius = 2.35, liftSpeed = 10.8) {
+    const height = Math.max(2.0, yTop - yBottom);
+    const rings = [];
+    const ringGeo = new THREE.TorusGeometry(radius * 0.75, 0.08, 6, 18);
+    const holder = new THREE.Group();
+    holder.position.set(x, yBottom, z);
+    for (let r = 0; r < 4; r++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xa6f6ff,
+        transparent: true,
+        opacity: 0.72
+      });
+      const ring = new THREE.Mesh(ringGeo, mat);
+      ring.rotation.x = Math.PI / 2;
+      holder.add(ring);
+      rings.push({ mesh: ring, phase: r / 4 });
+    }
+    this.worldGroup.add(holder);
+    this.updrafts.push({
+      x,
+      z,
+      yBottom: yBottom - 0.2,
+      yTop,
+      radius,
+      height,
+      liftSpeed,
+      rings
+    });
+  }
+
   /* ==========================================================================
-   * Construção das 6 Regiões Temáticas da Ilha de Massapê
+   * Construção das 10 Regiões Temáticas da Ilha de Massapê
    * ========================================================================== */
 
   _buildBaseOceanAndIsland() {
-    // Oceano raso ao redor da Ilha de Massapê
+    // Oceano raso ao redor de Massapê e Ilha de Feiticeiro
     const ocean = new THREE.Mesh(
-      new THREE.CylinderGeometry(64, 64, 0.4, 24),
+      new THREE.CylinderGeometry(96, 96, 0.4, 28),
       new THREE.MeshStandardMaterial({
         color: 0x268ea8,
         emissive: 0x0b3947,
@@ -569,16 +786,16 @@ export class HubBuilder {
         flatShading: true
       })
     );
-    ocean.position.set(0, -1.35, -6);
+    ocean.position.set(-14, -1.35, HUB_CENTER_Z + 4);
     this.worldGroup.add(ocean);
     this.waterMeshes.push(ocean);
 
-    // Praia de areia dourada do Ceará circundando a ilha
+    // Praia de areia dourada do Ceará circundando a ilha expandida
     this._addDisc({
       cx: 0,
-      cz: -4,
+      cz: HUB_CENTER_Z,
       y: -0.35,
-      radius: 26.5,
+      radius: 34.5,
       material: 'dirt',
       topHex: 0xebd196,
       sideHex: 0xa88a56,
@@ -591,7 +808,7 @@ export class HubBuilder {
       cx: 0,
       cz: 4.5,
       y: 0.0,
-      radius: 8.6,
+      radius: 8.8,
       material: 'dirt',
       topHex: 0x5ab846,
       sideHex: 0x73563a,
@@ -621,14 +838,13 @@ export class HubBuilder {
     starMark.position.set(0, 0.14, 4.5);
     this.worldGroup.add(starMark);
 
-    this._addPalmTree(-6.2, 0, 9.5, 1.08);
-    this._addPalmTree(6.2, 0, 9.5, 1.05);
+    this._addPalmTree(-6.8, 0, 9.8, 1.08);
+    this._addPalmTree(6.8, 0, 9.8, 1.05);
     this._addFernAndRock(-4.2, 0, 1.8, true);
     this._addFernAndRock(4.5, 0, 1.8, true);
   }
 
   _buildRegion1Jungle() {
-    // Trilha ampla e suave conectando Praça Central -> Clareira da Selva (Oeste)
     this._addBox({
       minX: -11.6,
       maxX: -3.2,
@@ -640,7 +856,6 @@ export class HubBuilder {
       edgeHex: 0x4ca840
     });
 
-    // Degrau / rampa lateral extra para subir de volta facilmente pela beira da areia
     this._addBox({
       minX: -15.2,
       maxX: -10.8,
@@ -653,7 +868,6 @@ export class HubBuilder {
       deepCliff: false
     });
 
-    // Clareira do Portal 1
     this._addDisc({
       cx: -10.5,
       cz: -2.5,
@@ -665,11 +879,9 @@ export class HubBuilder {
       thickness: 1.6
     });
 
-    // Cogumelo-mola funcional que leva à plataforma elevada secreta na copa
     this._addBounceMushroom(-6.2, 0.28, 1.8, 14.8, false);
     this._addBounceMushroom(-13.8, 0.6, -0.5, 13.5, false);
 
-    // Plataforma elevada nas copas para explorar segredo
     this._addBox({
       minX: -13.2,
       maxX: -8.6,
@@ -683,13 +895,12 @@ export class HubBuilder {
       isOneWay: true
     });
 
-    this._addPalmTree(-14.2, 0.6, -4.8, 1.15);
-    this._addPalmTree(-12.6, 0.6, 4.2, 0.95);
-    this._addFernAndRock(-7.8, 0.6, -5.2, true);
+    this._addPalmTree(-14.6, 0.6, -4.6, 1.15);
+    this._addPalmTree(-12.8, 0.6, 4.4, 0.95);
+    this._addFernAndRock(-7.6, 0.6, -5.2, true);
   }
 
   _buildRegion2Swamp() {
-    // Lagoa rasinha turquesa do pântano (anda na água sem dano)
     const swampPool = new THREE.Mesh(
       new THREE.CylinderGeometry(8.2, 8.2, 0.16, 16),
       new THREE.MeshStandardMaterial({
@@ -704,7 +915,6 @@ export class HubBuilder {
     this.worldGroup.add(swampPool);
     this.waterMeshes.push(swampPool);
 
-    // Passarela de madeira sobre a água até o Portal 2
     this._addBox({
       minX: 4.0,
       maxX: 9.8,
@@ -719,7 +929,6 @@ export class HubBuilder {
       thickness: 0.36
     });
 
-    // Ilha do Portal 2
     this._addDisc({
       cx: 11.5,
       cz: -2.0,
@@ -731,7 +940,6 @@ export class HubBuilder {
       thickness: 1.5
     });
 
-    // Jangada móvel ancorada balançando perto do cais para ilha secreta ao sul
     const raftMesh = new THREE.Mesh(
       new THREE.BoxGeometry(3.2, 0.38, 2.8),
       new THREE.MeshStandardMaterial({ color: 0x8f5d2c, flatShading: true })
@@ -757,7 +965,6 @@ export class HubBuilder {
       vz: 0
     });
 
-    // Ilhota bônus no Pântano + Gêiser
     this._addDisc({
       cx: 16.5,
       cz: 4.2,
@@ -769,15 +976,14 @@ export class HubBuilder {
       thickness: 1.5
     });
     this._addBounceMushroom(14.5, 0.55, -4.5, 13.5, true);
-    this._addPalmTree(15.2, 0.55, -4.2, 1.0);
+    this._addPalmTree(15.4, 0.55, -4.4, 1.0);
   }
 
   _buildRegion3Volcano() {
-    // Rampa de pedra subindo da Selva até os Patamares do Vulcão (Noroeste)
     this._addBox({
-      minX: -14.2,
-      maxX: -9.8,
-      minZ: -13.2,
+      minX: -14.8,
+      maxX: -10.2,
+      minZ: -12.6,
       maxZ: -5.8,
       yStart: 0.6,
       yEnd: 2.8,
@@ -786,10 +992,9 @@ export class HubBuilder {
       cliffHex: 0x3b2421
     });
 
-    // Platô do Portal 3
     this._addDisc({
-      cx: -12.5,
-      cz: -16.5,
+      cx: -13.5,
+      cz: -15.5,
       y: 2.8,
       radius: 5.0,
       material: 'dirt',
@@ -798,7 +1003,6 @@ export class HubBuilder {
       thickness: 3.4
     });
 
-    // Poço decorativo de lava + Cristal de Água ornamental
     const lavaPatch = new THREE.Mesh(
       new THREE.CylinderGeometry(2.0, 2.0, 0.14, 10),
       new THREE.MeshStandardMaterial({
@@ -808,11 +1012,10 @@ export class HubBuilder {
         flatShading: true
       })
     );
-    lavaPatch.position.set(-16.2, 2.75, -13.2);
+    lavaPatch.position.set(-16.8, 2.75, -12.4);
     this.worldGroup.add(lavaPatch);
     this.lavaMeshes.push(lavaPatch);
 
-    // Saliência rochosa secreta a oeste do vulcão
     this._addDisc({
       cx: -17.8,
       cz: -10.5,
@@ -824,8 +1027,8 @@ export class HubBuilder {
       thickness: 3.0
     });
     this._addBox({
-      minX: -16.5,
-      maxX: -13.5,
+      minX: -16.8,
+      maxX: -14.0,
       minZ: -12.5,
       maxZ: -9.5,
       yStart: 2.6,
@@ -835,7 +1038,6 @@ export class HubBuilder {
       deepCliff: false
     });
 
-    // Cristal de Água azul decorativo ao lado do Portal 3
     const crystal = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.42, 0),
       new THREE.MeshStandardMaterial({
@@ -846,14 +1048,13 @@ export class HubBuilder {
       })
     );
     crystal.scale.set(0.8, 1.45, 0.8);
-    crystal.position.set(-9.2, 3.55, -15.0);
+    crystal.position.set(-10.2, 3.55, -14.2);
     this.worldGroup.add(crystal);
   }
 
   _buildRegion4Canyon() {
-    // Terraço intermediário com corrente de vento ascendente (Updraft)
     this._addDisc({
-      cx: 11.8,
+      cx: 12.2,
       cz: -8.6,
       y: 0.75,
       radius: 3.6,
@@ -863,8 +1064,8 @@ export class HubBuilder {
       thickness: 1.8
     });
     this._addBox({
-      minX: 9.8,
-      maxX: 13.6,
+      minX: 10.2,
+      maxX: 14.0,
       minZ: -7.5,
       maxZ: -4.2,
       yStart: 0.55,
@@ -873,12 +1074,11 @@ export class HubBuilder {
       edgeHex: 0x914a25
     });
 
-    // Escada / rampa de pedra alternativa para que Levi também suba ao Portal 4 sem voo
     this._addBox({
       minX: 6.2,
-      maxX: 9.4,
-      minZ: -16.8,
-      maxZ: -9.5,
+      maxX: 9.8,
+      minZ: -16.2,
+      maxZ: -9.2,
       yStart: 1.2,
       yEnd: 4.0,
       colorHex: 0xba6c3f,
@@ -887,7 +1087,7 @@ export class HubBuilder {
     });
     this._addBox({
       minX: 2.5,
-      maxX: 7.2,
+      maxX: 7.4,
       minZ: -11.5,
       maxZ: -7.8,
       yStart: 0.4,
@@ -897,10 +1097,9 @@ export class HubBuilder {
       cliffHex: 0x6e3418
     });
 
-    // Platô do Portal 4 (Cânion dos Ventos)
     this._addDisc({
-      cx: 12.5,
-      cz: -16.5,
+      cx: 13.5,
+      cz: -15.5,
       y: 4.0,
       radius: 4.8,
       material: 'dirt',
@@ -909,7 +1108,6 @@ export class HubBuilder {
       thickness: 4.6
     });
 
-    // Pilar secreto no céu alcançável pela corrente de vento ascendente
     this._addDisc({
       cx: 17.6,
       cz: -11.8,
@@ -921,44 +1119,14 @@ export class HubBuilder {
       thickness: 5.0
     });
 
-    // Corrente de vento ascendente funcional (testa o voo do Enzo e eleva Levi!)
-    const uX = 11.8;
-    const uZ = -10.4;
-    const uHeight = 5.4;
-    const rings = [];
-    const ringGeo = new THREE.TorusGeometry(1.75, 0.08, 6, 18);
-    const holder = new THREE.Group();
-    holder.position.set(uX, 0.6, uZ);
-    for (let r = 0; r < 4; r++) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: 0xa6f6ff,
-        transparent: true,
-        opacity: 0.72
-      });
-      const ring = new THREE.Mesh(ringGeo, mat);
-      ring.rotation.x = Math.PI / 2;
-      holder.add(ring);
-      rings.push({ mesh: ring, phase: r / 4 });
-    }
-    this.worldGroup.add(holder);
-    this.updrafts.push({
-      x: uX,
-      z: uZ,
-      yBottom: 0.4,
-      yTop: 6.2,
-      radius: 2.4,
-      height: uHeight,
-      liftSpeed: 10.6,
-      rings
-    });
+    this._addUpdraftColumn(12.2, 0.6, 6.2, -10.4, 2.4, 10.6);
   }
 
   _buildRegion5Ice() {
-    // Rampa central escorregadia de gelo (Praça Central -> Área Glacial)
     this._addBox({
       minX: -3.2,
       maxX: 3.2,
-      minZ: -15.5,
+      minZ: -14.8,
       maxZ: -2.0,
       yStart: 0.0,
       yEnd: 2.4,
@@ -968,10 +1136,9 @@ export class HubBuilder {
       cliffHex: 0x3b6687
     });
 
-    // Platô do Portal 5 (Gelo)
     this._addDisc({
       cx: 0.0,
-      cz: -18.5,
+      cz: -17.5,
       y: 2.4,
       radius: 5.2,
       material: 'ice',
@@ -980,7 +1147,6 @@ export class HubBuilder {
       thickness: 3.0
     });
 
-    // Faixa Turbo funcional no caminho de gelo
     const boostGroup = new THREE.Group();
     boostGroup.position.set(0, 1.05, -8.5);
     const pad = new THREE.Mesh(
@@ -1015,7 +1181,6 @@ export class HubBuilder {
       chevrons
     });
 
-    // Afloramento de cristal de gelo secreto ao lado esquerdo da pista
     this._addDisc({
       cx: -5.5,
       cz: -15.5,
@@ -1041,12 +1206,11 @@ export class HubBuilder {
   }
 
   _buildRegion6Crater() {
-    // Grande escada/ponte ancestral subindo para a Cratera do Rei T-Rex (Extremo Norte)
     this._addBox({
       minX: -2.8,
       maxX: 2.8,
-      minZ: -27.2,
-      maxZ: -21.8,
+      minZ: -26.4,
+      maxZ: -21.0,
       yStart: 2.4,
       yEnd: 6.2,
       colorHex: 0x4b424d,
@@ -1054,12 +1218,11 @@ export class HubBuilder {
       cliffHex: 0x26161a
     });
 
-    // Conexões das asas Vulcão (Esquerda) e Cânion (Direita) com o caminho da Cratera
     this._addBox({
-      minX: -9.8,
+      minX: -10.5,
       maxX: -2.4,
-      minZ: -20.5,
-      maxZ: -16.8,
+      minZ: -19.5,
+      maxZ: -15.8,
       yStart: 2.75,
       yEnd: 2.5,
       colorHex: 0x5c474a,
@@ -1068,9 +1231,9 @@ export class HubBuilder {
     });
     this._addBox({
       minX: 2.4,
-      maxX: 9.8,
-      minZ: -20.5,
-      maxZ: -16.8,
+      maxX: 10.5,
+      minZ: -19.5,
+      maxZ: -15.8,
       yStart: 2.6,
       yEnd: 3.9,
       colorHex: 0x9c6544,
@@ -1078,10 +1241,9 @@ export class HubBuilder {
       cliffHex: 0x542c17
     });
 
-    // Platô Supremo da Cratera (Portal 6)
     this._addDisc({
       cx: 0.0,
-      cz: -31.5,
+      cz: -30.5,
       y: 6.2,
       radius: 5.8,
       material: 'dirt',
@@ -1090,7 +1252,6 @@ export class HubBuilder {
       thickness: 6.8
     });
 
-    // Pilares ancestrais flanqueando a subida da Cratera
     const pillarMat = new THREE.MeshStandardMaterial({ color: 0x52464f, flatShading: true });
     const fireMat = new THREE.MeshStandardMaterial({
       color: 0xff9e2c,
@@ -1100,18 +1261,18 @@ export class HubBuilder {
     });
     [-3.4, 3.4].forEach((px) => {
       const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 3.2, 6), pillarMat);
-      col.position.set(px, 7.8, -28.6);
+      col.position.set(px, 7.8, -27.8);
       col.castShadow = true;
       this.worldGroup.add(col);
+      this.solidColliders.push({ x: px, z: -27.8, radius: 0.58, bottomY: 6.0, topY: 9.5, climbable: false });
 
       const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), fireMat);
-      flame.position.set(px, 9.65, -28.6);
+      flame.position.set(px, 9.65, -27.8);
       this.worldGroup.add(flame);
     });
 
-    // Portão ancestral visual na entrada da Cratera (brilha vermelho quando bloqueado)
     const gateGroup = new THREE.Group();
-    gateGroup.position.set(0, 6.2, -27.2);
+    gateGroup.position.set(0, 6.2, -26.4);
     const barMat = new THREE.MeshStandardMaterial({
       color: 0xff3b2f,
       emissive: 0xa61610,
@@ -1125,16 +1286,755 @@ export class HubBuilder {
     gateGroup.add(gateWall);
     this.worldGroup.add(gateGroup);
     this.craterGateMesh = gateGroup;
+
+    // Platô secreto atrás da Cratera Norte (Segredo #10)
+    this._addDisc({
+      cx: -5.2,
+      cz: -35.8,
+      y: 6.25,
+      radius: 2.5,
+      material: 'dirt',
+      topHex: 0x4f3e4a,
+      sideHex: 0x241214,
+      thickness: 6.8
+    });
+    this._addBox({
+      minX: -4.2,
+      maxX: -1.4,
+      minZ: -35.8,
+      maxZ: -32.2,
+      yStart: 6.18,
+      yEnd: 6.25,
+      colorHex: 0x4f3e4a,
+      edgeHex: 0x993a24,
+      deepCliff: false
+    });
+  }
+
+  _buildRegion7Crystals() {
+    // Passarela rochosa ligando a Selva (Portal 1) à Gruta Bioluminescente (Portal 7)
+    this._addBox({
+      minX: -20.0,
+      maxX: -14.2,
+      minZ: -7.8,
+      maxZ: -3.2,
+      yStart: 0.6,
+      yEnd: 1.4,
+      colorHex: 0x3b3563,
+      edgeHex: 0x7a5cff,
+      cliffHex: 0x1c1736
+    });
+
+    // Clareira da Caverna dos Cristais (Portal 7)
+    this._addDisc({
+      cx: -21.5,
+      cz: -7.5,
+      y: 1.4,
+      radius: 5.0,
+      material: 'dirt',
+      topHex: 0x2d2a5c,
+      sideHex: 0x181533,
+      thickness: 2.4
+    });
+
+    // Gruta escondida ao sul do Portal 7 para Segredo #8
+    this._addDisc({
+      cx: -25.2,
+      cz: -3.2,
+      y: 1.5,
+      radius: 2.8,
+      material: 'dirt',
+      topHex: 0x383270,
+      sideHex: 0x181533,
+      thickness: 2.4
+    });
+    this._addBox({
+      minX: -24.5,
+      maxX: -21.0,
+      minZ: -5.8,
+      maxZ: -2.8,
+      yStart: 1.4,
+      yEnd: 1.5,
+      colorHex: 0x383270,
+      edgeHex: 0x5ef2ff,
+      deepCliff: false
+    });
+
+    // Cristais gigantes bioluminescentes decorativos com colisão
+    const crystalMatA = new THREE.MeshStandardMaterial({
+      color: 0x5ef2ff,
+      emissive: 0x1680b8,
+      emissiveIntensity: 0.9,
+      flatShading: true
+    });
+    const crystalMatB = new THREE.MeshStandardMaterial({
+      color: 0xc96bff,
+      emissive: 0x6f1cc9,
+      emissiveIntensity: 0.9,
+      flatShading: true
+    });
+    [
+      { x: -24.5, z: -9.8, y: 1.4, mat: crystalMatA },
+      { x: -18.5, z: -9.5, y: 1.4, mat: crystalMatB },
+      { x: -26.8, z: -4.8, y: 1.5, mat: crystalMatA }
+    ].forEach((c) => {
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), c.mat);
+      m.scale.set(0.75, 1.85, 0.75);
+      m.position.set(c.x, c.y + 1.15, c.z);
+      this.worldGroup.add(m);
+      this.occluderMeshes.push(m);
+      this.solidColliders.push({
+        x: c.x,
+        z: c.z,
+        radius: 0.75,
+        bottomY: c.y,
+        topY: c.y + 2.7,
+        climbable: false
+      });
+    });
+  }
+
+  _buildRegion8River() {
+    // Corredeiras do Rio Massapê no extremo Leste-Sul
+    const riverPlane = new THREE.Mesh(
+      new THREE.CylinderGeometry(9.2, 9.2, 0.16, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0x26b4cf,
+        emissive: 0x0e5e73,
+        emissiveIntensity: 0.55,
+        roughness: 0.25,
+        flatShading: true
+      })
+    );
+    riverPlane.position.set(22.0, -0.18, 6.2);
+    this.worldGroup.add(riverPlane);
+    this.waterMeshes.push(riverPlane);
+
+    // Ponte de madeira conectando a Ilhota do Pântano / Praia ao Portal 8
+    this._addBox({
+      minX: 14.5,
+      maxX: 20.5,
+      minZ: 1.2,
+      maxZ: 4.8,
+      yStart: 0.55,
+      yEnd: 1.0,
+      material: 'wood',
+      colorHex: 0x9c6533,
+      edgeHex: 0x5c3c1e,
+      deepCliff: false
+    });
+
+    // Platô rochoso do Portal 8 (Rio Massapê)
+    this._addDisc({
+      cx: 21.5,
+      cz: 4.5,
+      y: 1.0,
+      radius: 4.6,
+      material: 'dirt',
+      topHex: 0x4ca86a,
+      sideHex: 0x574c3e,
+      thickness: 2.0
+    });
+
+    // Cachoeira caindo sobre gruta secreta atrás da cortina d'água (Segredo #7)
+    this._addDisc({
+      cx: 26.2,
+      cz: 8.8,
+      y: 1.25,
+      radius: 2.6,
+      material: 'dirt',
+      topHex: 0x59736b,
+      sideHex: 0x3b4a44,
+      thickness: 2.2
+    });
+    this._addBox({
+      minX: 22.8,
+      maxX: 25.8,
+      minZ: 6.2,
+      maxZ: 8.8,
+      yStart: 1.0,
+      yEnd: 1.25,
+      colorHex: 0x59736b,
+      edgeHex: null,
+      deepCliff: false
+    });
+
+    // Parede de pedra atrás + cortina da cachoeira animada
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(4.2, 5.2, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x545952, flatShading: true })
+    );
+    wall.position.set(27.5, 3.0, 9.6);
+    this.worldGroup.add(wall);
+    this.occluderMeshes.push(wall);
+    this.solidColliders.push({ x: 27.5, z: 9.6, radius: 1.7, bottomY: 0, topY: 5.6, climbable: false });
+
+    const curtain = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 4.4, 0.28),
+      new THREE.MeshStandardMaterial({
+        color: 0x70f0ff,
+        emissive: 0x1aa4bf,
+        emissiveIntensity: 0.75,
+        transparent: true,
+        opacity: 0.68,
+        flatShading: true
+      })
+    );
+    curtain.position.set(24.8, 3.2, 9.4);
+    this.worldGroup.add(curtain);
+    this.waterfallCurtains.push(curtain);
+
+    this._addPalmTree(20.2, 1.0, 1.2, 1.05);
+  }
+
+  _buildRegion9Ruins() {
+    // Escadaria rochosa subindo do Vulcão (Portal 3) para as Ruínas Antigas (Portal 9)
+    this._addBox({
+      minX: -19.2,
+      maxX: -14.2,
+      minZ: -24.0,
+      maxZ: -18.5,
+      yStart: 2.8,
+      yEnd: 5.2,
+      colorHex: 0xc49f5e,
+      edgeHex: 0xffe08a,
+      cliffHex: 0x6b5430
+    });
+
+    // Terraço das Ruínas Antigas (Portal 9)
+    this._addDisc({
+      cx: -18.5,
+      cz: -26.5,
+      y: 5.2,
+      radius: 4.8,
+      material: 'dirt',
+      topHex: 0xd1ad6b,
+      sideHex: 0x735932,
+      thickness: 5.8
+    });
+
+    // Colunas antigas sólidas
+    const colMat = new THREE.MeshStandardMaterial({ color: 0xe3c88d, flatShading: true });
+    [-21.2, -15.6].forEach((cx) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 3.4, 7), colMat);
+      col.position.set(cx, 6.9, -24.8);
+      col.castShadow = true;
+      this.worldGroup.add(col);
+      this.occluderMeshes.push(col);
+      this.solidColliders.push({ x: cx, z: -24.8, radius: 0.56, bottomY: 5.0, topY: 8.7, climbable: false });
+    });
+
+    // Platô escalável alto nas Ruínas para o Segredo #9
+    this._addClimbableRock({
+      x: -22.5,
+      z: -24.2,
+      bottomY: 5.0,
+      topY: 6.8,
+      radius: 2.1,
+      sideHex: 0x8c6d3f,
+      topHex: 0xebcb86,
+      climbable: true
+    });
+  }
+
+  _buildRegion10Fortress() {
+    // Passarela aérea subindo do Cânion (Portal 4) até a Fortaleza Celeste (Portal 10)
+    this._addBox({
+      minX: 14.5,
+      maxX: 19.8,
+      minZ: -25.2,
+      maxZ: -18.5,
+      yStart: 4.0,
+      yEnd: 7.6,
+      colorHex: 0x5c4178,
+      edgeHex: 0xffd55c,
+      cliffHex: 0x2d1e42
+    });
+
+    // Platô da Fortaleza Celeste (Portal 10)
+    this._addDisc({
+      cx: 18.5,
+      cz: -27.5,
+      y: 7.6,
+      radius: 5.2,
+      material: 'dirt',
+      topHex: 0x4b3366,
+      sideHex: 0x28183b,
+      thickness: 8.2
+    });
+
+    // Corrente de ar ascendente e ilha celeste flutuante para o Segredo #11
+    this._addUpdraftColumn(19.6, 7.2, 11.4, -22.0, 2.2, 10.2);
+
+    this._addDisc({
+      cx: 23.5,
+      cz: -23.0,
+      y: 9.0,
+      radius: 2.6,
+      material: 'dirt',
+      topHex: 0x624385,
+      sideHex: 0x28183b,
+      thickness: 1.8,
+      isOneWay: true
+    });
+  }
+
+  _buildClimbableRockAreas() {
+    // 1. Pedras escaláveis em camadas a Sudoeste da Selva -> levam ao Segredo #6
+    this._addClimbableRock({
+      x: -14.0,
+      z: 6.2,
+      bottomY: -0.4,
+      topY: 1.1,
+      radius: 1.85,
+      sideHex: 0x69645b,
+      topHex: 0x7d8a64,
+      climbable: true
+    });
+    this._addClimbableRock({
+      x: -15.8,
+      z: 7.6,
+      bottomY: -0.4,
+      topY: 2.35,
+      radius: 1.9,
+      sideHex: 0x5c574f,
+      topHex: 0x73855a,
+      climbable: true
+    });
+
+    // 2. Afloramento rochoso escalável na Praia Sul -> leva ao Segredo #12
+    this._addClimbableRock({
+      x: 5.0,
+      z: 14.5,
+      bottomY: -0.4,
+      topY: 0.55,
+      radius: 1.75,
+      sideHex: 0x786d5c,
+      topHex: 0x9c8b6e,
+      climbable: true
+    });
+    this._addClimbableRock({
+      x: 6.8,
+      z: 16.5,
+      bottomY: -0.4,
+      topY: 1.35,
+      radius: 1.95,
+      sideHex: 0x6b6050,
+      topHex: 0x8c7b60,
+      climbable: true
+    });
+
+    // 3. Pedras de degrau naturais próximas à praça e aos rios
+    this._addClimbableRock({
+      x: -2.6,
+      z: 11.4,
+      bottomY: -0.4,
+      topY: 0.42,
+      radius: 1.25,
+      sideHex: 0x6b665d,
+      topHex: 0x857e73,
+      climbable: true
+    });
+    this._addClimbableRock({
+      x: 16.2,
+      z: 10.6,
+      bottomY: -0.4,
+      topY: 0.85,
+      radius: 1.5,
+      sideHex: 0x5c635c,
+      topHex: 0x748073,
+      climbable: true
+    });
+  }
+
+  _createCampMapTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 192;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ebd4a2';
+    ctx.fillRect(0, 0, 256, 192);
+    ctx.strokeStyle = '#6e4726';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(6, 6, 244, 180);
+
+    // Desenho estilizado do arquipélago Massapê + Feiticeiro
+    ctx.fillStyle = '#4ba856';
+    ctx.beginPath();
+    ctx.arc(174, 92, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(62, 114, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#9c5a2b';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(86, 110);
+    ctx.lineTo(130, 102);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#d93829';
+    ctx.lineWidth = 3;
+    [
+      [48, 96],
+      [68, 128],
+      [182, 68]
+    ].forEach(([mx, my]) => {
+      ctx.beginPath();
+      ctx.moveTo(mx - 6, my - 6);
+      ctx.lineTo(mx + 6, my + 6);
+      ctx.moveTo(mx + 6, my - 6);
+      ctx.lineTo(mx - 6, my + 6);
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = '#382312';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('FEITICEIRO', 22, 34);
+    ctx.fillText('MASSAPÊ', 142, 34);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  _buildFeiticeiroIsland() {
+    // Trilha de pedras de ligação em Massapê até a ponte oeste
+    this._addBox({
+      minX: -29.2,
+      maxX: -16.8,
+      minZ: 6.4,
+      maxZ: 9.6,
+      yStart: 0.15,
+      yEnd: 0.15,
+      yLeftDelta: -0.4,
+      material: 'dirt',
+      colorHex: 0xb89660,
+      edgeHex: 0x5ab846,
+      deepCliff: false
+    });
+
+    // Praia dourada e terraço verde da Ilha de Feiticeiro
+    this._addDisc({
+      cx: FEITICEIRO_CX,
+      cz: FEITICEIRO_CZ,
+      y: -0.25,
+      radius: FEITICEIRO_RADIUS + 0.5,
+      material: 'dirt',
+      topHex: 0xebd196,
+      sideHex: 0xa88a56,
+      thickness: 1.5,
+      safeMargin: 0.9
+    });
+    this._addDisc({
+      cx: FEITICEIRO_CX,
+      cz: FEITICEIRO_CZ,
+      y: 0.35,
+      radius: FEITICEIRO_RADIUS - 0.9,
+      material: 'dirt',
+      topHex: 0x4eb86b,
+      sideHex: 0x6b533b,
+      thickness: 1.4,
+      safeMargin: 0.7
+    });
+
+    // Ponte de madeira e cordas conectando Massapê e Ilha de Feiticeiro
+    this._addBox({
+      minX: -36.4,
+      maxX: -27.6,
+      minZ: 6.1,
+      maxZ: 9.9,
+      yStart: 0.35,
+      yEnd: 0.35,
+      material: 'wood',
+      colorHex: 0x996132,
+      edgeHex: 0x613b1b,
+      deepCliff: false,
+      thickness: 0.32
+    });
+
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x613a1c, flatShading: true });
+    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xd9b36c, flatShading: true });
+    for (let i = 0; i < 4; i++) {
+      const px = -35.6 + i * 2.4;
+      [6.2, 9.8].forEach((pz) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 1.35, 6), postMat);
+        post.position.set(px, 0.92, pz);
+        post.castShadow = true;
+        this.worldGroup.add(post);
+      });
+    }
+    [6.2, 9.8].forEach((pz) => {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 8.6, 5), ropeMat);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.set(-32.0, 1.38, pz);
+      this.worldGroup.add(rail);
+    });
+
+    // Arco de entrada da Ilha de Feiticeiro decorado com penas e fósseis
+    const archGroup = new THREE.Group();
+    archGroup.position.set(-35.8, 0.35, 8.0);
+    [ -2.0, 2.0 ].forEach((az) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 3.2, 6), postMat);
+      col.position.set(0, 1.6, az);
+      col.castShadow = true;
+      archGroup.add(col);
+      this.occluderMeshes.push(col);
+      this.solidColliders.push({
+        x: -35.8,
+        z: 8.0 + az,
+        radius: 0.44,
+        bottomY: 0.35,
+        topY: 3.6,
+        climbable: false
+      });
+    });
+
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 4.6), postMat);
+    beam.position.set(0, 3.22, 0);
+    archGroup.add(beam);
+
+    const featherColors = [0x3ef0d0, 0xe84855, 0xffd242];
+    featherColors.forEach((hex, idx) => {
+      const f = new THREE.Mesh(
+        new THREE.ConeGeometry(0.14, 0.72, 4),
+        new THREE.MeshStandardMaterial({ color: hex, flatShading: true })
+      );
+      f.position.set(0.18, 3.55, (idx - 1) * 1.15);
+      f.rotation.x = (idx - 1) * 0.25;
+      archGroup.add(f);
+    });
+
+    const fossil = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.11, 5, 10),
+      new THREE.MeshStandardMaterial({ color: 0xf7ebd2, flatShading: true })
+    );
+    fossil.rotation.y = Math.PI / 2;
+    fossil.position.set(0.28, 3.22, 0);
+    archGroup.add(fossil);
+    this.worldGroup.add(archGroup);
+
+    // Placa / Totem Narrado de Boas-Vindas da Ilha de Feiticeiro
+    const signGroup = new THREE.Group();
+    signGroup.position.set(-38.4, 0.35, 9.6);
+    signGroup.rotation.y = 0.6;
+    const signStake = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 1.5, 6), postMat);
+    signStake.position.y = 0.75;
+    signGroup.add(signStake);
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(1.35, 0.82, 0.16),
+      new THREE.MeshStandardMaterial({ color: 0xbd874f, flatShading: true })
+    );
+    board.position.y = 1.45;
+    board.castShadow = true;
+    signGroup.add(board);
+    const badgeFeather = new THREE.Mesh(
+      new THREE.ConeGeometry(0.12, 0.48, 4),
+      new THREE.MeshStandardMaterial({ color: 0x30d9c4, emissive: 0x0d5c52, emissiveIntensity: 0.4, flatShading: true })
+    );
+    badgeFeather.position.set(0.55, 1.98, 0);
+    badgeFeather.rotation.z = -0.35;
+    signGroup.add(badgeFeather);
+
+    const signMarker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshStandardMaterial({ color: 0xffe45c, emissive: 0xb87600, emissiveIntensity: 0.85, flatShading: true })
+    );
+    signMarker.position.y = 2.45;
+    signGroup.add(signMarker);
+    this.worldGroup.add(signGroup);
+
+    this.solidColliders.push({
+      x: -38.4,
+      z: 9.6,
+      radius: 0.55,
+      bottomY: 0.35,
+      topY: 2.2,
+      climbable: false
+    });
+    this.signPosts.push({
+      x: -38.4,
+      y: 0.35,
+      z: 9.6,
+      marker: signMarker,
+      read: false,
+      cooldown: 0,
+      icon: '🧭',
+      speaker: 'Placa da Ilha de Feiticeiro',
+      message:
+        'Bem-vindos à Ilha de Feiticeiro, terra da exploradora Noemi! Daqui ela partiu no Ceará jurássico para unir forças com seus primos Levi e Enzo!',
+      speechText:
+        'Bem-vindos à Ilha de Feiticeiro, lar da corajosa exploradora Noemi! Prima de Levi e Enzo, ela conhece cada trilha secreta do mundo jurássico do Ceará!'
+    });
+
+    // Acampamento da Noemi: Cabana Rústica (-47.8, 10.6)
+    const hutGroup = new THREE.Group();
+    hutGroup.position.set(-47.8, 0.35, 10.6);
+    [
+      [-1.35, -1.25],
+      [1.35, -1.25],
+      [-1.35, 1.25],
+      [1.35, 1.25]
+    ].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.3, 6), postMat);
+      p.position.set(px, 1.15, pz);
+      p.castShadow = true;
+      hutGroup.add(p);
+    });
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(2.55, 1.65, 6),
+      new THREE.MeshStandardMaterial({ color: 0xd99b43, flatShading: true })
+    );
+    roof.position.y = 2.95;
+    roof.castShadow = true;
+    hutGroup.add(roof);
+    this.occluderMeshes.push(roof);
+
+    const clothTrim = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.9, 2.0, 0.38, 6),
+      new THREE.MeshStandardMaterial({ color: 0x1db5b2, flatShading: true })
+    );
+    clothTrim.position.y = 2.18;
+    hutGroup.add(clothTrim);
+
+    const lantern = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.24, 0),
+      new THREE.MeshBasicMaterial({ color: 0xffe478 })
+    );
+    lantern.position.set(0, 1.85, 0.8);
+    hutGroup.add(lantern);
+    this.worldGroup.add(hutGroup);
+
+    this.solidColliders.push({
+      x: -47.8,
+      z: 10.6,
+      radius: 1.85,
+      bottomY: 0.35,
+      topY: 4.1,
+      climbable: false
+    });
+
+    // Mesa com Mapa Jurássico (-43.2, 11.4)
+    const tableGroup = new THREE.Group();
+    tableGroup.position.set(-43.2, 0.35, 11.4);
+    const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 1.35), postMat);
+    tableTop.position.y = 0.78;
+    tableTop.castShadow = true;
+    tableGroup.add(tableTop);
+    const mapTex = this._createCampMapTexture();
+    const mapSheet = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.55, 1.05),
+      new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.85 })
+    );
+    mapSheet.rotation.x = -Math.PI / 2;
+    mapSheet.position.y = 0.87;
+    tableGroup.add(mapSheet);
+    this.worldGroup.add(tableGroup);
+    this.solidColliders.push({
+      x: -43.2,
+      z: 11.4,
+      radius: 1.05,
+      bottomY: 0.35,
+      topY: 1.2,
+      climbable: true
+    });
+
+    // Fogueira com pedras e brasas leves pré-alocadas em pool (-43.6, 7.6)
+    const fireGroup = new THREE.Group();
+    fireGroup.position.set(-43.6, 0.35, 7.6);
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6f736d, flatShading: true });
+    for (let s = 0; s < 6; s++) {
+      const ang = (s / 6) * Math.PI * 2;
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), stoneMat);
+      st.position.set(Math.cos(ang) * 0.65, 0.1, Math.sin(ang) * 0.65);
+      fireGroup.add(st);
+    }
+    const flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.32, 0.72, 5),
+      new THREE.MeshStandardMaterial({
+        color: 0xff8024,
+        emissive: 0xff4400,
+        emissiveIntensity: 1.25,
+        flatShading: true
+      })
+    );
+    flame.position.y = 0.4;
+    fireGroup.add(flame);
+
+    const emberGeo = new THREE.OctahedronGeometry(0.08, 0);
+    const emberMat = new THREE.MeshBasicMaterial({ color: 0xffcf54 });
+    for (let e = 0; e < 6; e++) {
+      const ember = new THREE.Mesh(emberGeo, emberMat);
+      fireGroup.add(ember);
+      this.campEmbers.push({ mesh: ember, phase: e / 6, flame });
+    }
+    this.worldGroup.add(fireGroup);
+    this.solidColliders.push({
+      x: -43.6,
+      z: 7.6,
+      radius: 0.78,
+      bottomY: 0.35,
+      topY: 1.35,
+      climbable: false
+    });
+
+    // Mirante rochoso escalável + pedras costeiras para os 3 Segredos de Feiticeiro
+    this._addClimbableRock({
+      x: -49.2,
+      z: 5.0,
+      bottomY: 0.2,
+      topY: 1.75,
+      radius: 1.95,
+      sideHex: 0x6b6054,
+      topHex: 0x85916c,
+      climbable: true
+    });
+    this._addClimbableRock({
+      x: -51.8,
+      z: 4.2,
+      bottomY: 0.2,
+      topY: 3.25,
+      radius: 2.25,
+      sideHex: 0x5c5349,
+      topHex: 0x7aa368,
+      climbable: true
+    });
+    this._addClimbableRock({
+      x: -46.2,
+      z: -1.8,
+      bottomY: -0.2,
+      topY: 1.95,
+      radius: 2.1,
+      sideHex: 0x665d53,
+      topHex: 0x8c8173,
+      climbable: true
+    });
+    this._addClimbableRock({
+      x: -53.6,
+      z: 14.6,
+      bottomY: -0.2,
+      topY: 1.45,
+      radius: 1.85,
+      sideHex: 0x6e6253,
+      topHex: 0x918065,
+      climbable: true
+    });
+
+    this._addPalmTree(-40.6, 0.35, 3.2, 1.05);
+    this._addPalmTree(-52.5, 0.35, 11.4, 1.15);
+    this._addPalmTree(-45.5, 0.35, 15.8, 1.0);
+    this._addFernAndRock(-40.4, 0.35, 13.8, false);
   }
 
   _buildDistantScenery() {
-    // Grande vulcão ancestral de Massapê ao fundo (-Z)
     const volcano = new THREE.Mesh(
       new THREE.ConeGeometry(22, 34, 9, 1, false),
       new THREE.MeshStandardMaterial({ color: 0x3b2726, flatShading: true })
     );
-    volcano.position.set(0, 14, -56);
+    volcano.position.set(0, 14, -58);
     this.worldGroup.add(volcano);
+    this.occluderMeshes.push(volcano);
 
     const glow = new THREE.Mesh(
       new THREE.CylinderGeometry(4.2, 5.2, 1.5, 8),
@@ -1145,7 +2045,7 @@ export class HubBuilder {
         flatShading: true
       })
     );
-    glow.position.set(0, 30.2, -56);
+    glow.position.set(0, 30.2, -58);
     this.worldGroup.add(glow);
 
     const smokeMat = new THREE.MeshStandardMaterial({
@@ -1172,7 +2072,7 @@ export class HubBuilder {
         p.scale.setScalar(k === 1 ? 1.15 : 0.8);
         cg.add(p);
       }
-      cg.position.set(-34 + i * 11, 20 + (i % 3) * 2.8, -42 - (i % 2) * 10);
+      cg.position.set(-34 + i * 11, 20 + (i % 3) * 2.8, -44 - (i % 2) * 10);
       cg.userData.speed = 0.7 + (i % 3) * 0.3;
       this.worldGroup.add(cg);
       this.clouds.push(cg);
@@ -1180,7 +2080,7 @@ export class HubBuilder {
   }
 
   /* ==========================================================================
-   * 6 Portais Interativos com Progresso e Placa Canvas2D
+   * 10 Portais Interativos com Progresso e Placa Canvas2D
    * ========================================================================== */
 
   _createPortalLabelTexture(spec, isUnlocked, isCompleted, bestCount, goalCount, goalIcon) {
@@ -1191,7 +2091,6 @@ export class HubBuilder {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Fundo arredondado da placa flutuante
     ctx.fillStyle = isCompleted
       ? 'rgba(14, 58, 28, 0.9)'
       : isUnlocked
@@ -1217,10 +2116,10 @@ export class HubBuilder {
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
+    ctx.font = 'bold 28px sans-serif';
     ctx.fillText(spec.shortLabel.toUpperCase(), canvas.width / 2, 52);
 
-    ctx.font = 'bold 25px sans-serif';
+    ctx.font = 'bold 24px sans-serif';
     if (!isUnlocked) {
       ctx.fillStyle = '#ff9999';
       ctx.fillText(`🔒 COMPLETE A FASE ${spec.levelId - 1}`, canvas.width / 2, 95);
@@ -1246,7 +2145,6 @@ export class HubBuilder {
       group.position.set(spec.x, spec.y, spec.z);
       group.rotation.y = spec.yaw;
 
-      // Pedestal e arco de pedra
       const step = new THREE.Mesh(
         new THREE.CylinderGeometry(2.15, 2.35, 0.24, 12),
         new THREE.MeshStandardMaterial({ color: 0x80796d, flatShading: true })
@@ -1260,6 +2158,19 @@ export class HubBuilder {
         col.position.set(px, 1.5, 0);
         col.castShadow = true;
         group.add(col);
+        this.occluderMeshes.push(col);
+
+        // Colisor sólido no mundo real para cada pilar do portal
+        const cosY = Math.cos(spec.yaw);
+        const sinY = Math.sin(spec.yaw);
+        this.solidColliders.push({
+          x: spec.x + px * cosY,
+          z: spec.z - px * sinY,
+          radius: 0.48,
+          bottomY: spec.y,
+          topY: spec.y + 3.4,
+          climbable: false
+        });
       });
 
       const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.65, 0.85), stoneMat);
@@ -1289,7 +2200,6 @@ export class HubBuilder {
       field.position.set(0, 1.72, 0);
       group.add(field);
 
-      // Tapete luminoso no chão para sinalizar área exata de entrada
       const padMat = new THREE.MeshBasicMaterial({
         color: spec.ringColor,
         transparent: true,
@@ -1301,7 +2211,6 @@ export class HubBuilder {
       padRing.position.set(0, 0.24, 0.75);
       group.add(padRing);
 
-      // Estrela flutuante quando concluído
       const starCrest = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.38, 0),
         new THREE.MeshStandardMaterial({
@@ -1315,7 +2224,6 @@ export class HubBuilder {
       starCrest.visible = false;
       group.add(starCrest);
 
-      // Placa Canvas 2D flutuante
       const spriteMat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false });
       const labelSprite = new THREE.Sprite(spriteMat);
       labelSprite.position.set(0, 4.75, 0);
@@ -1413,7 +2321,6 @@ export class HubBuilder {
   }
 
   _populateNPCsAndSecrets(saveData) {
-    // 5 Dinossauros aliados espalhados por Massapê
     this.dinoAnchors = [
       {
         species: 'brachiosaurus',
@@ -1425,7 +2332,7 @@ export class HubBuilder {
         yaw: 0.55,
         isGuide: true,
         isRepeatable: true,
-        message: 'Bem-vindos à Ilha de Massapê! Siga pelos portais iluminados para salvar os ovos do Rei T-Rex!'
+        message: 'Bem-vindos à Ilha de Massapê! Escalem pedras e procurem os 12 Ovos Secretos espalhados pelos 10 biomas!'
       },
       {
         species: 'triceratops',
@@ -1437,7 +2344,7 @@ export class HubBuilder {
         yaw: 0.8,
         isGuide: true,
         isRepeatable: true,
-        message: 'Pule nos cogumelos vermelhos! No Portal 1 você resgata o primo Enzo na Selva!'
+        message: 'Pulem nos cogumelos vermelhos! No Portal 1 você resgata o primo Enzo e desbloqueia o voo!'
       },
       {
         species: 'stegosaurus',
@@ -1449,7 +2356,7 @@ export class HubBuilder {
         yaw: -0.7,
         isGuide: true,
         isRepeatable: true,
-        message: 'Atravesse a ponte até o Pântano! A jangada desliza até um Âmbar secreto na ilhota!'
+        message: 'A leste ficam o Pântano e as Corredeiras do Rio Massapê — olhe atrás da cachoeira por um segredo!'
       },
       {
         species: 'raptor',
@@ -1461,7 +2368,7 @@ export class HubBuilder {
         yaw: 0.45,
         isGuide: true,
         isRepeatable: true,
-        message: 'No gelo use a faixa Turbo! E lá na direita tem vento forte para o Enzo treinar o voo!'
+        message: 'Use o botão 🎥 (ou tecla C) para centralizar a câmera! Mais a oeste fica a Caverna dos Cristais!'
       },
       {
         species: 'ankylosaurus',
@@ -1469,27 +2376,72 @@ export class HubBuilder {
         icon: '🐢',
         x: 4.8,
         y: 3.4,
-        z: -21.2,
+        z: -20.6,
         yaw: -0.45,
         isGuide: true,
         isRepeatable: true,
-        message: 'Conclua as 5 regiões para abrir o Portão da Cratera e enfrentar o Rei T-Rex!'
+        message: 'Depois da Cratera do Rei T-Rex aguardam as Cavernas, Corredeiras, Ruínas Lunares e a Fortaleza Celeste!'
+      },
+      {
+        species: 'triceratops',
+        name: 'Tricerátops Explorador',
+        icon: '🦖',
+        x: -17.2,
+        y: 1.1,
+        z: -5.2,
+        yaw: 1.1,
+        isGuide: true,
+        isRepeatable: true,
+        message: 'Na Caverna dos Cristais as pontes piscam no ritmo da música! Fique atento às cores!'
+      },
+      {
+        species: 'raptor',
+        name: 'Raptor das Nuvens',
+        icon: '🦅',
+        x: 15.2,
+        y: 5.4,
+        z: -21.2,
+        yaw: -0.5,
+        isGuide: true,
+        isRepeatable: true,
+        message: 'Na Fortaleza Celeste do Imperador Dino, Enzo acerta cristais no ar e Levi quebra o escudo com a Clava!'
+      },
+      {
+        species: 'stegosaurus',
+        name: 'Estegossauro de Feiticeiro',
+        icon: '🧭',
+        x: -24.5,
+        y: -0.1,
+        z: 9.2,
+        yaw: 1.25,
+        isGuide: true,
+        isRepeatable: true,
+        message: 'Atravesse a ponte de cordas para visitar a Ilha de Feiticeiro, lar da Noemi e de mais 3 segredos!'
       }
     ];
 
-    // 5 Segredos espalhados pelas áreas exploráveis do Hub (excluindo os já coletados no save)
+    // 15 Ovos Secretos (12 em Massapê + 3 na Ilha de Feiticeiro)
     const found = saveData?.hubSecrets || {};
     const allSecrets = [
-      { id: 'hub_jungle_canopy', type: 'goldEgg', x: -10.8, y: 4.15, z: 3.2 },
-      { id: 'hub_swamp_islet', type: 'amber', x: 16.5, y: 1.6, z: 4.2 },
-      { id: 'hub_volcano_ridge', type: 'fireEgg', x: -17.8, y: 3.45, z: -10.5 },
-      { id: 'hub_canyon_spire', type: 'blueCrystal', x: 17.6, y: 5.25, z: -11.8 },
-      { id: 'hub_ice_crystal', type: 'iceEgg', x: -5.5, y: 3.25, z: -15.5 }
+      { id: 'hub_sec_01', type: 'goldEgg', x: -10.8, y: 4.15, z: 3.2 },
+      { id: 'hub_sec_02', type: 'amber', x: 16.5, y: 1.6, z: 4.2 },
+      { id: 'hub_sec_03', type: 'fireEgg', x: -17.8, y: 3.45, z: -10.5 },
+      { id: 'hub_sec_04', type: 'blueCrystal', x: 17.6, y: 5.25, z: -11.8 },
+      { id: 'hub_sec_05', type: 'iceEgg', x: -5.5, y: 3.25, z: -15.5 },
+      { id: 'hub_sec_06', type: 'goldEgg', x: -15.8, y: 3.15, z: 7.6 },
+      { id: 'hub_sec_07', type: 'pearlEgg', x: 26.2, y: 2.05, z: 8.8 },
+      { id: 'hub_sec_08', type: 'luminousCrystal', x: -25.2, y: 2.35, z: -3.2 },
+      { id: 'hub_sec_09', type: 'lunarRelic', x: -22.5, y: 7.65, z: -24.2 },
+      { id: 'hub_sec_10', type: 'ancestralEgg', x: -5.2, y: 7.05, z: -35.8 },
+      { id: 'hub_sec_11', type: 'skyCrown', x: 23.5, y: 9.85, z: -23.0 },
+      { id: 'hub_sec_12', type: 'amber', x: 6.8, y: 2.15, z: 16.5 },
+      { id: 'hub_sec_13', type: 'goldEgg', x: -51.8, y: 4.05, z: 4.2 },
+      { id: 'hub_sec_14', type: 'blueCrystal', x: -46.2, y: 2.75, z: -1.8 },
+      { id: 'hub_sec_15', type: 'pearlEgg', x: -53.6, y: 2.25, z: 14.6 }
     ];
 
     this.collectibleAnchors = allSecrets.filter((s) => !found[s.id]);
 
-    // 1 Clava decorativa/funcional perto do Vulcão & Gelo + 1 Totem de Desafio opcional na Praça
     this.clubAnchors = [{ x: -1.8, y: 1.25, z: -6.0 }];
     this.challengeAnchors = [
       { x: 4.6, y: 0.05, z: 5.2, type: 'stars', reward: 'super' }
@@ -1497,7 +2449,7 @@ export class HubBuilder {
   }
 
   /* ==========================================================================
-   * API Determinística de Superfícies & Atmosfera
+   * API Determinística de Superfícies, Colisão Sólida & Atmosfera
    * ========================================================================== */
 
   getPortalAtPlayer(pos) {
@@ -1527,7 +2479,7 @@ export class HubBuilder {
   }
 
   getSurfaceMaterial(z) {
-    return z < -12 ? 'ice' : 'dirt';
+    return z < -11 && z > -21 ? 'ice' : 'dirt';
   }
 
   getSurfaceAt(x, z, footY = null) {
@@ -1581,6 +2533,16 @@ export class HubBuilder {
       }
     }
 
+    // Topo de pedras e platôs escaláveis ({ x, z, radius, bottomY, topY, climbable })
+    for (let i = 0; i < this.solidColliders.length; i++) {
+      const c = this.solidColliders[i];
+      if (!c.climbable) continue;
+      const dist = Math.hypot(x - c.x, z - c.z);
+      if (dist <= c.radius + 0.24) {
+        consider(c.topY, c.x, c.radius, 'dirt', dist <= Math.max(0.35, c.radius - 0.35));
+      }
+    }
+
     if (best) return best;
     return {
       hasGround: false,
@@ -1594,24 +2556,126 @@ export class HubBuilder {
     };
   }
 
+  /**
+   * Repulsão radial suave (sliding collision) contra árvores, pilares,
+   * pedras altas (permitindo subir degraus baixos naturalmente) e dinossauros aliados.
+   */
+  resolveSolidCollisions(pos, entityRadius, footY, extraColliders = null) {
+    const checkList = (list) => {
+      if (!list) return;
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        // Se está acima do topo ou abaixo do objeto elevado, não empurra lateralmente
+        if (footY >= c.topY - 0.14 || footY + 1.55 < c.bottomY) continue;
+        // Degrau natural baixo em pedra escalável: deixa getSurfaceAt subir suavemente
+        if (c.climbable && c.topY - footY > 0 && c.topY - footY <= 0.62) continue;
+
+        const dx = pos.x - c.x;
+        const dz = pos.z - c.z;
+        const minDist = c.radius + entityRadius;
+        const distSq = dx * dx + dz * dz;
+        if (distSq < minDist * minDist) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            pos.x = c.x + (dx / dist) * minDist;
+            pos.z = c.z + (dz / dist) * minDist;
+          } else {
+            pos.z = c.z + minDist;
+          }
+        }
+      }
+    };
+
+    checkList(this.solidColliders);
+    checkList(extraColliders);
+  }
+
+  getClimbBoostTarget(x, footY, z) {
+    for (let i = 0; i < this.solidColliders.length; i++) {
+      const c = this.solidColliders[i];
+      if (!c.climbable) continue;
+      const dy = c.topY - footY;
+      if (dy > 0.35 && dy <= 3.1 && Math.hypot(x - c.x, z - c.z) <= c.radius + 1.45) {
+        return { topY: c.topY };
+      }
+    }
+    for (let i = 0; i < this.surfaceBoxes.length; i++) {
+      const b = this.surfaceBoxes[i];
+      const topY = Math.max(b.yStart, b.yEnd);
+      const dy = topY - footY;
+      if (
+        dy > 0.55 &&
+        dy <= 3.4 &&
+        x >= b.minX - 1.35 &&
+        x <= b.maxX + 1.35 &&
+        z >= b.minZ - 1.35 &&
+        z <= b.maxZ + 1.35
+      ) {
+        return { topY };
+      }
+    }
+    for (let i = 0; i < this.surfaceDiscs.length; i++) {
+      const d = this.surfaceDiscs[i];
+      const dy = d.y - footY;
+      if (dy > 0.55 && dy <= 3.4 && Math.hypot(x - d.cx, z - d.cz) <= d.radius + 1.35) {
+        return { topY: d.y };
+      }
+    }
+    return null;
+  }
+
+  checkSignInteractions(playerPos, dt, elapsed, onTrigger) {
+    for (let i = 0; i < this.signPosts.length; i++) {
+      const sp = this.signPosts[i];
+      if (sp.marker) {
+        sp.marker.rotation.y += dt * 2.4;
+        sp.marker.position.y = 2.45 + Math.sin(elapsed * 3.5 + i) * 0.1;
+      }
+      if (!playerPos) continue;
+      if (sp.cooldown > 0) sp.cooldown = Math.max(0, sp.cooldown - dt);
+
+      const dist = Math.hypot(playerPos.x - sp.x, playerPos.z - sp.z);
+      if (sp.read && sp.cooldown <= 0 && dist > 6.5) {
+        sp.read = false;
+      }
+      if (dist < 3.4 && !sp.read && sp.cooldown <= 0) {
+        sp.read = true;
+        sp.cooldown = 16.0;
+        onTrigger?.(sp);
+      }
+    }
+  }
+
   getSafeFloorRefY() {
     return -1.0;
   }
 
   clampPositionToSafeBounds(pos) {
-    // Limite suave circular da Ilha de Massapê
-    const cz = -4.0;
     const dx = pos.x;
-    const dz = pos.z - cz;
+    const dz = pos.z - HUB_CENTER_Z;
     const dist = Math.hypot(dx, dz);
-    if (dist > HUB_RADIUS && dist > 0.001) {
-      pos.x = (dx / dist) * HUB_RADIUS;
-      pos.z = cz + (dz / dist) * HUB_RADIUS;
+
+    const onBridge = pos.x >= -36.5 && pos.x <= -27.2 && pos.z >= 6.1 && pos.z <= 9.9;
+    const fdx = pos.x - FEITICEIRO_CX;
+    const fdz = pos.z - FEITICEIRO_CZ;
+    const fDist = Math.hypot(fdx, fdz);
+
+    if (dist > HUB_RADIUS && !onBridge && fDist > FEITICEIRO_RADIUS) {
+      if (pos.x < -36.4) {
+        if (fDist > 0.001) {
+          pos.x = FEITICEIRO_CX + (fdx / fDist) * FEITICEIRO_RADIUS;
+          pos.z = FEITICEIRO_CZ + (fdz / fDist) * FEITICEIRO_RADIUS;
+        }
+      } else if (pos.x <= -27.2 && Math.abs(pos.z - 8.0) < 4.5) {
+        pos.z = THREE.MathUtils.clamp(pos.z, 6.2, 9.8);
+      } else if (dist > 0.001) {
+        pos.x = (dx / dist) * HUB_RADIUS;
+        pos.z = HUB_CENTER_Z + (dz / dist) * HUB_RADIUS;
+      }
     }
 
-    // Impede entrada física na parte fechada do Portão da Cratera se Portal 6 estiver bloqueado
-    if (!this.craterGateOpen && pos.z < -26.5 && pos.z > -31.0 && Math.abs(pos.x) < 2.9 && pos.y > 4.5) {
-      pos.z = -26.5;
+    if (!this.craterGateOpen && pos.z < -25.8 && pos.z > -30.5 && Math.abs(pos.x) < 2.9 && pos.y > 4.5) {
+      pos.z = -25.8;
     }
   }
 
@@ -1654,21 +2718,25 @@ export class HubBuilder {
   }
 
   resolveBarrierCollisions() {
-    // Sem barreiras destrutíveis bloqueando exploração no Hub
+    // Sem barreiras destrutíveis no Hub
   }
 
   _detectZoneAt(pos) {
     if (!pos) return 'jungle';
+    if (pos.x < -31.0 && pos.z > 0.0) return 'feiticeiro';
+    if (pos.x < -17.5 && pos.z < -20.5) return 'ruins';
+    if (pos.x > 14.0 && pos.z < -20.0) return 'fortress';
+    if (pos.x < -17.5 && pos.z >= -12.5) return 'crystals';
+    if (pos.x > 17.5 && pos.z >= -1.0) return 'river';
     if (pos.z < -23.5) return 'crater';
-    if (pos.x < -7.0 && pos.z < -9.5) return 'volcano';
-    if (pos.x > 6.5 && pos.z < -7.0) return 'canyon';
+    if (pos.x < -7.5 && pos.z < -9.5) return 'volcano';
+    if (pos.x > 7.5 && pos.z < -7.0) return 'canyon';
     if (pos.x > 5.5 && pos.z >= -7.0) return 'swamp';
-    if (pos.z < -9.5 && Math.abs(pos.x) <= 7.0) return 'ice';
+    if (pos.z < -9.5 && Math.abs(pos.x) <= 7.5) return 'ice';
     return 'jungle';
   }
 
   update(dt, elapsed, playerPos) {
-    // Jangada balançando no pântano
     for (let i = 0; i < this.movingPlatforms.length; i++) {
       const m = this.movingPlatforms[i];
       const prevX = m.curX;
@@ -1680,7 +2748,6 @@ export class HubBuilder {
       m.mesh.position.set(m.curX, m.y - 0.19, m.curZ);
     }
 
-    // Cogumelos e gêiseres
     for (let i = 0; i < this.bouncePads.length; i++) {
       const p = this.bouncePads[i];
       if (p.squashTimer > 0) {
@@ -1694,7 +2761,6 @@ export class HubBuilder {
       }
     }
 
-    // Anéis da corrente de ar no Cânion
     for (let i = 0; i < this.updrafts.length; i++) {
       const u = this.updrafts[i];
       for (let r = 0; r < u.rings.length; r++) {
@@ -1706,7 +2772,6 @@ export class HubBuilder {
       }
     }
 
-    // Faixa turbo no Gelo
     for (let i = 0; i < this.boostPads.length; i++) {
       const b = this.boostPads[i];
       for (let c = 0; c < b.chevrons.length; c++) {
@@ -1714,7 +2779,6 @@ export class HubBuilder {
       }
     }
 
-    // Portais animados
     for (let i = 0; i < this.portals.length; i++) {
       const p = this.portals[i];
       p.ring.rotation.z += dt * (p.unlocked ? (p.completed ? 1.8 : 1.1) : 0.25);
@@ -1726,22 +2790,36 @@ export class HubBuilder {
       }
     }
 
-    // Água & lava pulsing
     for (let i = 0; i < this.waterMeshes.length; i++) {
       this.waterMeshes[i].material.emissiveIntensity = 0.42 + Math.sin(elapsed * 2.1 + i) * 0.12;
     }
     for (let i = 0; i < this.lavaMeshes.length; i++) {
       this.lavaMeshes[i].material.emissiveIntensity = 0.9 + Math.sin(elapsed * 3.4 + i) * 0.25;
     }
+    for (let i = 0; i < this.waterfallCurtains.length; i++) {
+      this.waterfallCurtains[i].material.emissiveIntensity = 0.65 + Math.sin(elapsed * 6 + i) * 0.2;
+    }
+    for (let i = 0; i < this.campEmbers.length; i++) {
+      const em = this.campEmbers[i];
+      const cyc = (elapsed * 0.72 + em.phase) % 1;
+      em.mesh.position.set(
+        Math.sin(elapsed * 5 + i * 1.4) * 0.22,
+        0.45 + cyc * 1.15,
+        Math.cos(elapsed * 4.5 + i) * 0.22
+      );
+      em.mesh.scale.setScalar(1.0 - cyc * 0.75);
+      if (i === 0 && em.flame) {
+        em.flame.scale.y = 0.9 + Math.sin(elapsed * 14) * 0.16;
+      }
+    }
 
-    // Fumaça do vulcão e nuvens
     for (let i = 0; i < this.smokePuffs.length; i++) {
       const puff = this.smokePuffs[i];
       const cycle = (elapsed * 0.12 + puff.userData.phase) % 1;
       puff.position.set(
         puff.userData.baseX + Math.sin(elapsed + i) * 1.4,
         31.5 + cycle * 16,
-        -56 + Math.cos(elapsed * 0.7 + i) * 1.0
+        -58 + Math.cos(elapsed * 0.7 + i) * 1.0
       );
       puff.scale.setScalar(0.8 + cycle * 1.6);
     }
@@ -1749,16 +2827,15 @@ export class HubBuilder {
     for (let i = 0; i < this.clouds.length; i++) {
       const c = this.clouds[i];
       c.position.x += c.userData.speed * dt;
-      if (c.position.x > 42) c.position.x = -42;
+      if (c.position.x > 44) c.position.x = -44;
     }
 
-    // Luz principal acompanhando o jogador + Transição suave de atmosfera por região
     if (playerPos) {
       this.dirLight.target.position.set(playerPos.x * 0.65, playerPos.y + 1, playerPos.z - 2);
       this.dirLight.position.set(playerPos.x * 0.65 + 14, playerPos.y + 24, playerPos.z + 14);
 
       this._currentZone = this._detectZoneAt(playerPos);
-      const theme = ZONE_THEMES[this._currentZone];
+      const theme = ZONE_THEMES[this._currentZone] || ZONE_THEMES.jungle;
       const blend = Math.min(1, dt * 2.4);
 
       this._tSky.setHex(theme.sky);

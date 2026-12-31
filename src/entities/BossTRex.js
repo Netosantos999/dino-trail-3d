@@ -120,6 +120,42 @@ export class BossTRex {
       this.headGroup.add(eye);
     });
 
+    // Coroa dourada do Imperador Dino Supremo (Fase 10)
+    const crownMat = new THREE.MeshStandardMaterial({
+      color: 0xffe042,
+      emissive: 0xc27800,
+      emissiveIntensity: 0.7,
+      metalness: 0.45,
+      roughness: 0.25,
+      flatShading: true
+    });
+    this.imperialCrown = new THREE.Group();
+    this.imperialCrown.position.set(0, 0.98, 0.42);
+    const crownRing = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.44, 0.34, 7), crownMat);
+    this.imperialCrown.add(crownRing);
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 4), crownMat);
+      tip.position.set(Math.cos(a) * 0.42, 0.28, Math.sin(a) * 0.42);
+      this.imperialCrown.add(tip);
+    }
+    this.imperialCrown.visible = false;
+    this.headGroup.add(this.imperialCrown);
+
+    // Escudo celeste do Imperador Dino (Fase 10)
+    this.imperialShieldMesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.65, 1),
+      new THREE.MeshBasicMaterial({
+        color: 0xffe04d,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.58
+      })
+    );
+    this.imperialShieldMesh.position.y = 2.2;
+    this.imperialShieldMesh.visible = false;
+    this.root.add(this.imperialShieldMesh);
+
     // Anel visual de onda sonora do rugido
     this.roarRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.55, 0.075, 5, 14),
@@ -209,7 +245,17 @@ export class BossTRex {
     this.root.rotation.set(0, 0.28, 0);
     this.bodyPivot.rotation.set(0, 0, 0);
     this.bodyPivot.position.set(0, 0, 0);
-    this.arenaMode = levelConfig.layoutType === 'bossArena';
+    this.imperialMode = levelConfig.layoutType === 'skyFortress';
+    this.arenaMode = levelConfig.layoutType === 'bossArena' || this.imperialMode;
+    this.skyShieldActive = this.imperialMode;
+    this.skyShieldVulnerable = false;
+    this.imperialCrown.visible = this.imperialMode;
+    this.imperialShieldMesh.visible = this.imperialMode;
+    if (this.imperialMode) {
+      this.imperialShieldMesh.material.color.setHex(0xffe04d);
+      this.imperialShieldMesh.material.opacity = 0.56;
+    }
+
     this.throwInterval = levelConfig.bossThrowInterval;
     this.fireballChance = levelConfig.fireballChance;
     this.timer = this.arenaMode ? 1.8 : 1.25;
@@ -223,6 +269,28 @@ export class BossTRex {
     this.heldRock.visible = false;
     this.heldFire.visible = false;
     this.roarRing.visible = false;
+  }
+
+  setSkyShieldVulnerable(vulnerable) {
+    this.skyShieldVulnerable = Boolean(vulnerable);
+    if (!this.skyShieldActive) return;
+    if (this.skyShieldVulnerable) {
+      this.imperialShieldMesh.material.color.setHex(0x5ef2ff);
+      this.imperialShieldMesh.material.opacity = 0.78;
+    } else {
+      this.imperialShieldMesh.material.color.setHex(0xffe04d);
+      this.imperialShieldMesh.material.opacity = 0.56;
+    }
+  }
+
+  breakSkyShield() {
+    if (!this.skyShieldActive) return false;
+    this.skyShieldActive = false;
+    this.skyShieldVulnerable = false;
+    this.imperialShieldMesh.visible = false;
+    this.soundFX?.playSkyShieldBreak();
+    this.triggerDefeat();
+    return true;
   }
 
   triggerHit() {
@@ -331,6 +399,13 @@ export class BossTRex {
 
     this.bodyPivot.position.y = Math.sin(elapsed * 2.8) * 0.06;
     this.tailGroup.rotation.y = Math.sin(elapsed * 2.2) * 0.22;
+
+    if (this.imperialShieldMesh && this.imperialShieldMesh.visible) {
+      this.imperialShieldMesh.rotation.y += dt * (this.skyShieldVulnerable ? 2.8 : 1.1);
+      this.imperialShieldMesh.rotation.x += dt * 0.65;
+      const sp = 1 + Math.sin(elapsed * (this.skyShieldVulnerable ? 10 : 4)) * 0.06;
+      this.imperialShieldMesh.scale.setScalar(sp);
+    }
 
     if (this.isWindingUp) {
       const p = 1 - Math.max(0, this.timer) / this.windupDuration;

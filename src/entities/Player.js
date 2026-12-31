@@ -3,9 +3,11 @@ import * as THREE from 'three';
 const DUST_POOL_SIZE = 20;
 
 /**
- * Gerencia os primos heróis Levi (dinossauro terrestre com bandana vermelha)
- * e Enzo (dinossauro voador azul-turquesa com asas articuladas e cachecol amarelo).
- * O jogador pode controlar qualquer um dos dois, enquanto o outro acompanha toda a trilha juntos.
+ * Gerencia o trio de amigos heróis de Massapê & Feiticeiro:
+ * - Levi (dinossauro verde com cabelo branco estilizado)
+ * - Enzo (dinossauro voador azul-turquesa com cachecol amarelo)
+ * - Noemi (menina humana aventureira, prima de Levi e Enzo, vinda da Ilha de Feiticeiro)
+ * O jogador alterna livremente entre eles enquanto os outros acompanham em formação de trio.
  */
 export class Player {
   constructor(scene, soundFX) {
@@ -21,6 +23,11 @@ export class Player {
     this.companionRoot.add(this.companionMount);
     this.scene.add(this.companionRoot);
 
+    this.companion2Root = new THREE.Group();
+    this.companion2Mount = new THREE.Group();
+    this.companion2Root.add(this.companion2Mount);
+    this.scene.add(this.companion2Root);
+
     this.position = this.root.position;
     this.velocity = new THREE.Vector3();
     this.radius = 0.56;
@@ -29,8 +36,10 @@ export class Player {
     this.gravity = 28.0;
     this.jumpSpeed = 11.4;
 
-    this.activeHero = 'levi'; // 'levi' | 'enzo'
-    this.companionEnabled = false;
+    this.activeHero = 'levi'; // 'levi' | 'enzo' | 'noemi'
+    this.companionEnabled = true;
+    this.roster = { levi: true, enzo: false, noemi: true };
+    this.companionIds = ['noemi', null];
 
     this.onGround = true;
     this.coyoteTimer = 0;
@@ -38,6 +47,8 @@ export class Player {
     this.airFlapsLeft = 0;
     this.maxAirFlaps = 2;
     this.flapAnimTimer = 0;
+    this.climbBoostCooldown = 0;
+    this.climbSpinTimer = 0;
 
     this.hearts = 5;
     this.maxHearts = 5;
@@ -58,13 +69,16 @@ export class Player {
 
     this.walkCycle = 0;
     this.compWalkCycle = 0;
+    this.comp2WalkCycle = 0;
     this.dustTimer = 0;
     this.currentGroundMaterial = 'dirt';
     this._prevMoveDirX = 0;
     this._prevMoveDirZ = -1;
     this.facingYaw = Math.PI;
     this.compYaw = Math.PI;
+    this.comp2Yaw = Math.PI;
     this.lastSafePos = new THREE.Vector3(0, 0, 1.5);
+    this._fluidPushVec = { x: 0, z: 0 };
 
     this.dustGroup = new THREE.Group();
     this.scene.add(this.dustGroup);
@@ -72,8 +86,28 @@ export class Player {
 
     this._buildLeviModel();
     this._buildEnzoModel();
+    this._buildNoemiModel();
     this._buildSharedClubEffects();
     this._initDustPool();
+
+    this.companionSlots = [
+      {
+        root: this.companionRoot,
+        mount: this.companionMount,
+        getYaw: () => this.compYaw,
+        setYaw: (v) => {
+          this.compYaw = v;
+        }
+      },
+      {
+        root: this.companion2Root,
+        mount: this.companion2Mount,
+        getYaw: () => this.comp2Yaw,
+        setYaw: (v) => {
+          this.comp2Yaw = v;
+        }
+      }
+    ];
 
     this.scene.add(this.root);
     this.setActiveHero('levi', false);
@@ -430,6 +464,499 @@ export class Player {
     this.enzoRightLeg.add(eFootR);
   }
 
+  _buildNoemiModel() {
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: 0xe6aa82,
+      roughness: 0.65,
+      flatShading: true
+    });
+    const blushMat = new THREE.MeshStandardMaterial({
+      color: 0xf28782,
+      roughness: 0.72,
+      flatShading: true
+    });
+    const hairMat = new THREE.MeshStandardMaterial({
+      color: 0x1c1412,
+      roughness: 0.82,
+      flatShading: true
+    });
+    const bandanaMat = new THREE.MeshStandardMaterial({
+      color: 0x2ea7a1,
+      roughness: 0.56,
+      flatShading: true
+    });
+    const bandanaTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xe87a38,
+      roughness: 0.56,
+      flatShading: true
+    });
+    const featherBaseMat = new THREE.MeshStandardMaterial({
+      color: 0xf5ead2,
+      roughness: 0.65,
+      flatShading: true
+    });
+    const featherTipMat = new THREE.MeshStandardMaterial({
+      color: 0x804f29,
+      roughness: 0.7,
+      flatShading: true
+    });
+    const tunicMat = new THREE.MeshStandardMaterial({
+      color: 0x1f8e94,
+      roughness: 0.6,
+      flatShading: true
+    });
+    const collarTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xd96b43,
+      roughness: 0.65,
+      flatShading: true
+    });
+    const vestMat = new THREE.MeshStandardMaterial({
+      color: 0xd8c298,
+      roughness: 0.72,
+      flatShading: true
+    });
+    const leatherMat = new THREE.MeshStandardMaterial({
+      color: 0x7a4626,
+      roughness: 0.74,
+      flatShading: true
+    });
+    const scrollMat = new THREE.MeshStandardMaterial({
+      color: 0xf2e3c2,
+      roughness: 0.78,
+      flatShading: true
+    });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xf2c846,
+      roughness: 0.35,
+      metalness: 0.25,
+      flatShading: true
+    });
+    const ropeMat = new THREE.MeshStandardMaterial({
+      color: 0xcbb384,
+      roughness: 0.85,
+      flatShading: true
+    });
+    const shortsMat = new THREE.MeshStandardMaterial({
+      color: 0x7d6b4d,
+      roughness: 0.8,
+      flatShading: true
+    });
+    const sockMat = new THREE.MeshStandardMaterial({
+      color: 0xe6dac0,
+      roughness: 0.82,
+      flatShading: true
+    });
+    const bootMat = new THREE.MeshStandardMaterial({
+      color: 0x7a4d2c,
+      roughness: 0.75,
+      flatShading: true
+    });
+    const soleMat = new THREE.MeshStandardMaterial({
+      color: 0x452b1a,
+      roughness: 0.85,
+      flatShading: true
+    });
+    const staffMat = new THREE.MeshStandardMaterial({
+      color: 0x825530,
+      roughness: 0.72,
+      flatShading: true
+    });
+    const petMat = new THREE.MeshStandardMaterial({
+      color: 0xf29f35,
+      roughness: 0.52,
+      flatShading: true
+    });
+    const petBellyMat = new THREE.MeshStandardMaterial({
+      color: 0xfcd572,
+      roughness: 0.58,
+      flatShading: true
+    });
+    this.noemiStaffTipMat = new THREE.MeshStandardMaterial({
+      color: 0xedd6a6,
+      emissive: 0x735224,
+      emissiveIntensity: 0.25,
+      roughness: 0.45,
+      flatShading: true
+    });
+    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x26150d, flatShading: true });
+    const browMat = new THREE.MeshStandardMaterial({ color: 0x1b120e, flatShading: true });
+
+    this.noemiGroup = new THREE.Group();
+    this.noemiBody = new THREE.Group();
+    this.noemiGroup.add(this.noemiBody);
+
+    // Túnica turquesa com gola terracota e cintura delicada
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.29, 0.6, 8), tunicMat);
+    torso.position.set(0, 0.84, 0);
+    torso.castShadow = true;
+    this.noemiBody.add(torso);
+
+    const vNeck = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 4), collarTrimMat);
+    vNeck.rotation.z = Math.PI;
+    vNeck.position.set(0, 1.07, 0.23);
+    this.noemiBody.add(vNeck);
+
+    // Colete de exploradora bege com bolsos e pala traseira elegante
+    [-0.145, 0.145].forEach((vx) => {
+      const vestFront = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.15), vestMat);
+      vestFront.position.set(vx, 0.86, 0.17);
+      vestFront.castShadow = true;
+      this.noemiBody.add(vestFront);
+
+      const pocketTop = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.04), vestMat);
+      pocketTop.position.set(vx, 0.96, 0.25);
+      this.noemiBody.add(pocketTop);
+
+      const pocketBot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.05), vestMat);
+      pocketBot.position.set(vx, 0.74, 0.255);
+      this.noemiBody.add(pocketBot);
+    });
+
+    const vestBack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.16), vestMat);
+    vestBack.position.set(0, 0.87, -0.14);
+    vestBack.castShadow = true;
+    this.noemiBody.add(vestBack);
+
+    const vestCollar = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.11, 0.34), vestMat);
+    vestCollar.position.set(0, 1.11, -0.02);
+    this.noemiBody.add(vestCollar);
+
+    // Shorts cáqui de exploradora + cinto trançado + bússola dourada + corda enrolada
+    const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.24, 8), shortsMat);
+    shorts.position.set(0, 0.52, 0);
+    shorts.castShadow = true;
+    this.noemiBody.add(shorts);
+
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.295, 0.07, 8), leatherMat);
+    belt.position.set(0, 0.61, 0);
+    this.noemiBody.add(belt);
+
+    const compassCase = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.045, 10), goldMat);
+    compassCase.rotation.z = Math.PI / 2;
+    compassCase.position.set(0.31, 0.52, 0.08);
+    this.noemiBody.add(compassCase);
+
+    const compassFace = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.052, 8), scrollMat);
+    compassFace.rotation.z = Math.PI / 2;
+    compassFace.position.set(0.315, 0.52, 0.08);
+    this.noemiBody.add(compassFace);
+
+    const ropeCoil = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.024, 5, 10), ropeMat);
+    ropeCoil.rotation.y = Math.PI / 2;
+    ropeCoil.position.set(-0.29, 0.51, 0.11);
+    this.noemiBody.add(ropeCoil);
+
+    // Alça transversal + bolsa de couro na lateral esquerda com mapas enrolados
+    const strapFront = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.66, 0.04), leatherMat);
+    strapFront.position.set(-0.02, 0.85, 0.24);
+    strapFront.rotation.z = -0.62;
+    this.noemiBody.add(strapFront);
+
+    const strapBack = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.66, 0.04), leatherMat);
+    strapBack.position.set(-0.02, 0.85, -0.225);
+    strapBack.rotation.z = -0.62;
+    this.noemiBody.add(strapBack);
+
+    const satchel = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.26), leatherMat);
+    satchel.position.set(-0.34, 0.56, -0.04);
+    satchel.rotation.z = 0.12;
+    satchel.castShadow = true;
+    this.noemiBody.add(satchel);
+
+    [-0.07, 0.03].forEach((mz) => {
+      const mapScroll = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 7), scrollMat);
+      mapScroll.position.set(-0.37, 0.72, -0.04 + mz);
+      mapScroll.rotation.z = 0.25;
+      this.noemiBody.add(mapScroll);
+    });
+
+    // Mini pterossauro dourado fofinho empoleirado no ombro esquerdo (fiel à imagem)
+    const petGroup = new THREE.Group();
+    petGroup.position.set(-0.29, 1.21, -0.02);
+    petGroup.rotation.y = 0.25;
+    this.noemiBody.add(petGroup);
+
+    const petBody = new THREE.Mesh(new THREE.SphereGeometry(0.105, 7, 6), petMat);
+    petBody.scale.set(0.85, 1.0, 1.15);
+    petGroup.add(petBody);
+    const petBelly = new THREE.Mesh(new THREE.SphereGeometry(0.075, 6, 5), petBellyMat);
+    petBelly.position.set(0, -0.02, 0.045);
+    petGroup.add(petBelly);
+    const petHead = new THREE.Mesh(new THREE.SphereGeometry(0.078, 7, 6), petMat);
+    petHead.position.set(0, 0.11, 0.05);
+    petGroup.add(petHead);
+    const petBeak = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.14, 4), petBellyMat);
+    petBeak.rotation.x = Math.PI / 2;
+    petBeak.position.set(0, 0.1, 0.15);
+    petGroup.add(petBeak);
+    const petCrest = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 4), petMat);
+    petCrest.rotation.x = -0.85;
+    petCrest.position.set(0, 0.17, -0.02);
+    petGroup.add(petCrest);
+    const petEyeGeo = new THREE.SphereGeometry(0.018, 5, 4);
+    [-1, 1].forEach((side) => {
+      const pEye = new THREE.Mesh(petEyeGeo, pupilMat);
+      pEye.position.set(side * 0.055, 0.12, 0.085);
+      petGroup.add(pEye);
+    });
+    this.noemiPetWingL = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 3), petBellyMat);
+    this.noemiPetWingL.rotation.z = 1.15;
+    this.noemiPetWingL.position.set(-0.14, 0.06, -0.02);
+    petGroup.add(this.noemiPetWingL);
+    this.noemiPetWingR = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 3), petBellyMat);
+    this.noemiPetWingR.rotation.z = -1.15;
+    this.noemiPetWingR.position.set(0.14, 0.06, -0.02);
+    petGroup.add(this.noemiPetWingR);
+
+    // Cabeça humana proporcional e fofinha + olhos grandes + bochechas rosadas
+    this.noemiHead = new THREE.Group();
+    this.noemiHead.position.set(0, 1.33, 0.02);
+    this.noemiBody.add(this.noemiHead);
+
+    const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(0.295, 1), skinMat);
+    skull.position.set(0, 0.12, 0.03);
+    skull.scale.set(0.97, 0.98, 0.93);
+    skull.castShadow = true;
+    this.noemiHead.add(skull);
+
+    // Orelhinhas delicadas
+    const earGeo = new THREE.SphereGeometry(0.058, 6, 5);
+    [-1, 1].forEach((side) => {
+      const ear = new THREE.Mesh(earGeo, skinMat);
+      ear.position.set(side * 0.28, 0.11, 0.02);
+      ear.scale.set(0.55, 0.85, 0.7);
+      this.noemiHead.add(ear);
+    });
+
+    // Olhos expressivos grandes + brilhos + sobrancelhas + bochechas rosadas + sorriso
+    const eyeGeo = new THREE.SphereGeometry(0.074, 8, 6);
+    const pupilGeo = new THREE.SphereGeometry(0.048, 7, 6);
+    const glintGeo = new THREE.SphereGeometry(0.018, 5, 4);
+    const cheekGeo = new THREE.SphereGeometry(0.048, 6, 5);
+    [-1, 1].forEach((side) => {
+      const eye = new THREE.Mesh(eyeGeo, eyeWhiteMat);
+      eye.scale.set(1.0, 1.15, 0.65);
+      eye.position.set(side * 0.12, 0.145, 0.255);
+      this.noemiHead.add(eye);
+
+      const pupil = new THREE.Mesh(pupilGeo, pupilMat);
+      pupil.scale.set(1.0, 1.1, 0.65);
+      pupil.position.set(side * 0.12, 0.145, 0.292);
+      this.noemiHead.add(pupil);
+
+      const glint = new THREE.Mesh(glintGeo, eyeWhiteMat);
+      glint.position.set(side * 0.135, 0.17, 0.318);
+      this.noemiHead.add(glint);
+
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.03), browMat);
+      brow.position.set(side * 0.12, 0.24, 0.26);
+      brow.rotation.z = side * -0.14;
+      this.noemiHead.add(brow);
+
+      const cheek = new THREE.Mesh(cheekGeo, blushMat);
+      cheek.scale.set(1.25, 0.75, 0.45);
+      cheek.position.set(side * 0.175, 0.065, 0.242);
+      this.noemiHead.add(cheek);
+    });
+
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 5), skinMat);
+    nose.position.set(0, 0.09, 0.31);
+    this.noemiHead.add(nose);
+
+    const smile = new THREE.Mesh(
+      new THREE.TorusGeometry(0.068, 0.016, 5, 10, Math.PI),
+      eyeWhiteMat
+    );
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, 0.028, 0.285);
+    this.noemiHead.add(smile);
+
+    // Bandana turquesa estampada com detalhes laranja + laços + 2 penas tropicais
+    const bandana = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.315, 0.125, 10), bandanaMat);
+    bandana.position.set(0, 0.275, 0.02);
+    bandana.rotation.x = -0.12;
+    this.noemiHead.add(bandana);
+
+    const bandanaBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.312, 0.32, 0.042, 10),
+      bandanaTrimMat
+    );
+    bandanaBand.position.set(0, 0.275, 0.025);
+    bandanaBand.rotation.x = -0.12;
+    this.noemiHead.add(bandanaBand);
+
+    const knot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.065, 0), bandanaTrimMat);
+    knot.position.set(-0.28, 0.27, -0.14);
+    this.noemiHead.add(knot);
+    [-0.14, 0.18].forEach((rotOff, idx) => {
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.18, 4), bandanaMat);
+      tail.position.set(-0.34, 0.23 - idx * 0.06, -0.2);
+      tail.rotation.z = 1.95 + rotOff;
+      this.noemiHead.add(tail);
+    });
+
+    // Duas penas listradas creme/marrom no alto direito da bandana
+    const feather1 = new THREE.Group();
+    feather1.position.set(0.22, 0.42, -0.02);
+    feather1.rotation.z = -0.34;
+    feather1.rotation.x = -0.12;
+    const f1Base = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.3, 5), featherBaseMat);
+    f1Base.scale.set(1.2, 1, 0.42);
+    feather1.add(f1Base);
+    const f1Tip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.12, 5), featherTipMat);
+    f1Tip.scale.set(1.15, 1, 0.42);
+    f1Tip.position.y = 0.12;
+    feather1.add(f1Tip);
+    this.noemiHead.add(feather1);
+
+    const feather2 = new THREE.Group();
+    feather2.position.set(0.28, 0.37, -0.08);
+    feather2.rotation.z = -0.68;
+    const f2Base = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.21, 5), featherBaseMat);
+    f2Base.scale.set(1.1, 1, 0.4);
+    feather2.add(f2Base);
+    const f2Tip = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.08, 5), featherTipMat);
+    f2Tip.position.y = 0.08;
+    feather2.add(f2Tip);
+    this.noemiHead.add(feather2);
+
+    // Cabelo longo ondulado preto-café suave (franjinha fofa + ondas descendo pelas costas)
+    const hairCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.31, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      hairMat
+    );
+    hairCap.position.set(0, 0.17, 0.01);
+    hairCap.castShadow = true;
+    this.noemiHead.add(hairCap);
+
+    // Franja repartida delicada sob a bandana
+    [-0.11, 0.11].forEach((bx, idx) => {
+      const bang = new THREE.Mesh(new THREE.SphereGeometry(0.115, 7, 5), hairMat);
+      bang.scale.set(1.15, 0.58, 0.72);
+      bang.position.set(bx, 0.225, 0.235);
+      bang.rotation.z = idx === 0 ? 0.24 : -0.24;
+      this.noemiHead.add(bang);
+    });
+
+    // Mechas onduladas fluindo atrás da cabeça e descendo pelos ombros/costas (sem aspecto quadrado)
+    const waveGeo = new THREE.SphereGeometry(0.145, 7, 6);
+    [
+      [0, 0.16, -0.26, 1.32, 1.12, 0.88],
+      [-0.18, 0.12, -0.22, 1.02, 1.15, 0.85],
+      [0.18, 0.12, -0.22, 1.02, 1.15, 0.85],
+      [-0.26, 0.02, -0.14, 0.88, 1.18, 0.82],
+      [0.26, 0.02, -0.14, 0.88, 1.18, 0.82],
+      [-0.15, -0.05, -0.25, 1.02, 1.25, 0.82],
+      [0.15, -0.05, -0.25, 1.02, 1.25, 0.82],
+      [0, -0.07, -0.27, 1.16, 1.3, 0.82],
+      [-0.21, -0.22, -0.2, 0.82, 1.18, 0.78],
+      [0.21, -0.22, -0.2, 0.82, 1.18, 0.78],
+      [-0.08, -0.27, -0.25, 0.96, 1.22, 0.76],
+      [0.08, -0.27, -0.25, 0.96, 1.22, 0.76],
+      [0, -0.4, -0.24, 0.86, 1.02, 0.7]
+    ].forEach(([wx, wy, wz, sx, sy, sz]) => {
+      const wave = new THREE.Mesh(waveGeo, hairMat);
+      wave.position.set(wx, wy, wz);
+      wave.scale.set(sx, sy, sz);
+      wave.castShadow = true;
+      this.noemiHead.add(wave);
+    });
+
+    // Braços articulados com manguinha da camisa turquesa + barra terracota
+    this.noemiLeftArm = new THREE.Group();
+    this.noemiLeftArm.position.set(-0.31, 1.01, 0.04);
+    this.noemiBody.add(this.noemiLeftArm);
+    const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.092, 0.16, 7), tunicMat);
+    sleeveL.position.set(0, -0.06, 0.02);
+    this.noemiLeftArm.add(sleeveL);
+    const cuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.094, 0.04, 7), collarTrimMat);
+    cuffL.position.set(0, -0.14, 0.02);
+    this.noemiLeftArm.add(cuffL);
+    const nArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.056, 0.34, 6), skinMat);
+    nArmL.position.set(0, -0.28, 0.04);
+    this.noemiLeftArm.add(nArmL);
+
+    this.noemiRightArm = new THREE.Group();
+    this.noemiRightArm.position.set(0.31, 1.01, 0.06);
+    this.noemiBody.add(this.noemiRightArm);
+    const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.092, 0.16, 7), tunicMat);
+    sleeveR.position.set(0, -0.06, 0.02);
+    this.noemiRightArm.add(sleeveR);
+    const cuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.094, 0.04, 7), collarTrimMat);
+    cuffR.position.set(0, -0.14, 0.02);
+    this.noemiRightArm.add(cuffR);
+    const nArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.056, 0.34, 6), skinMat);
+    nArmR.position.set(0, -0.28, 0.04);
+    this.noemiRightArm.add(nArmR);
+
+    // Cajado de madeira bifurcado com ataduras claras e concha espiral pendurada
+    this.noemiStaffMesh = new THREE.Group();
+    this.noemiStaffMesh.position.set(0.04, -0.4, 0.12);
+    this.noemiStaffMesh.rotation.x = 0.68;
+    const staffShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 1.32, 6), staffMat);
+    staffShaft.position.y = 0.34;
+    staffShaft.castShadow = true;
+    this.noemiStaffMesh.add(staffShaft);
+
+    const staffWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.24, 6), sockMat);
+    staffWrap.position.y = 0.36;
+    this.noemiStaffMesh.add(staffWrap);
+
+    const staffFork = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.24, 5), staffMat);
+    staffFork.position.set(-0.07, 0.96, 0);
+    staffFork.rotation.z = 0.55;
+    this.noemiStaffMesh.add(staffFork);
+
+    const staffCord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 4), ropeMat);
+    staffCord.position.set(-0.12, 0.88, 0.02);
+    this.noemiStaffMesh.add(staffCord);
+
+    this.noemiStaffTip = new THREE.Mesh(
+      new THREE.TorusGeometry(0.085, 0.034, 6, 10),
+      this.noemiStaffTipMat
+    );
+    this.noemiStaffTip.position.set(-0.12, 0.77, 0.02);
+    this.noemiStaffMesh.add(this.noemiStaffTip);
+
+    this.noemiRightArm.add(this.noemiStaffMesh);
+
+    // Perninhas, meias dobradas creme e botas marrons de trilha
+    this.noemiLeftLeg = new THREE.Group();
+    this.noemiLeftLeg.position.set(-0.13, 0.44, 0);
+    this.noemiGroup.add(this.noemiLeftLeg);
+    const nLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.066, 0.24, 6), skinMat);
+    nLegL.position.y = -0.12;
+    this.noemiLeftLeg.add(nLegL);
+    const nSockL = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.078, 0.09, 6), sockMat);
+    nSockL.position.y = -0.24;
+    this.noemiLeftLeg.add(nSockL);
+    const nBootL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.27), bootMat);
+    nBootL.position.set(0, -0.34, 0.04);
+    nBootL.castShadow = true;
+    this.noemiLeftLeg.add(nBootL);
+    const nSoleL = new THREE.Mesh(new THREE.BoxGeometry(0.175, 0.05, 0.29), soleMat);
+    nSoleL.position.set(0, -0.42, 0.04);
+    this.noemiLeftLeg.add(nSoleL);
+
+    this.noemiRightLeg = new THREE.Group();
+    this.noemiRightLeg.position.set(0.13, 0.44, 0);
+    this.noemiGroup.add(this.noemiRightLeg);
+    const nLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.066, 0.24, 6), skinMat);
+    nLegR.position.y = -0.12;
+    this.noemiRightLeg.add(nLegR);
+    const nSockR = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.078, 0.09, 6), sockMat);
+    nSockR.position.y = -0.24;
+    this.noemiRightLeg.add(nSockR);
+    const nBootR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.27), bootMat);
+    nBootR.position.set(0, -0.34, 0.04);
+    nBootR.castShadow = true;
+    this.noemiRightLeg.add(nBootR);
+    const nSoleR = new THREE.Mesh(new THREE.BoxGeometry(0.175, 0.05, 0.29), soleMat);
+    nSoleR.position.set(0, -0.42, 0.04);
+    this.noemiRightLeg.add(nSoleR);
+  }
+
   _createClubMesh(boneMat) {
     const club = new THREE.Group();
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.12, 0.96, 6), boneMat);
@@ -515,6 +1042,19 @@ export class Player {
     this.companionShadowMesh.visible = false;
     this.scene.add(this.companionShadowMesh);
 
+    this.companion2ShadowMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(0.45, 14),
+      new THREE.MeshBasicMaterial({
+        color: 0x0b140d,
+        transparent: true,
+        opacity: 0.3,
+        depthWrite: false
+      })
+    );
+    this.companion2ShadowMesh.rotation.x = -Math.PI / 2;
+    this.companion2ShadowMesh.visible = false;
+    this.scene.add(this.companion2ShadowMesh);
+
     this.shieldMesh = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.02, 1),
       new THREE.MeshBasicMaterial({
@@ -566,45 +1106,111 @@ export class Player {
     }
   }
 
+  _getHeroGroup(heroId) {
+    if (heroId === 'enzo') return this.enzoGroup;
+    if (heroId === 'noemi') return this.noemiGroup;
+    return this.leviGroup;
+  }
+
+  _syncHeroMounts() {
+    const activeGroup = this._getHeroGroup(this.activeHero);
+    this.activeMount.add(activeGroup);
+    activeGroup.scale.set(1, 1, 1);
+    activeGroup.rotation.y = this.facingYaw;
+
+    const order = ['levi', 'enzo', 'noemi'];
+    const compList = [];
+    for (let i = 0; i < order.length; i++) {
+      const id = order[i];
+      if (id !== this.activeHero && this.roster[id]) {
+        compList.push(id);
+      }
+    }
+
+    this.companionIds[0] = compList[0] || null;
+    this.companionIds[1] = compList[1] || null;
+
+    if (this.companionIds[0]) {
+      const g1 = this._getHeroGroup(this.companionIds[0]);
+      this.companionMount.add(g1);
+      g1.scale.set(1, 1, 1);
+      g1.rotation.y = this.compYaw;
+      this.companionRoot.visible = this.companionEnabled;
+    } else {
+      this.companionRoot.visible = false;
+      this.companionShadowMesh.visible = false;
+    }
+
+    if (this.companionIds[1]) {
+      const g2 = this._getHeroGroup(this.companionIds[1]);
+      this.companion2Mount.add(g2);
+      g2.scale.set(1, 1, 1);
+      g2.rotation.y = this.comp2Yaw;
+      this.companion2Root.visible = this.companionEnabled;
+    } else {
+      this.companion2Root.visible = false;
+      this.companion2ShadowMesh.visible = false;
+    }
+  }
+
   setActiveHero(heroId, keepPosition = true) {
-    const targetHero = heroId === 'enzo' ? 'enzo' : 'levi';
+    const valid = heroId === 'enzo' || heroId === 'noemi' ? heroId : 'levi';
+    const targetHero = valid === 'enzo' && !this.roster.enzo ? 'levi' : valid;
     const prevHero = this.activeHero;
     this.activeHero = targetHero;
-
-    const activeGroup = targetHero === 'enzo' ? this.enzoGroup : this.leviGroup;
-    const partnerGroup = targetHero === 'enzo' ? this.leviGroup : this.enzoGroup;
 
     if (keepPosition && prevHero !== targetHero) {
       this.activeMount.scale.set(1.16, 0.86, 1.16);
     }
 
-    this.activeMount.add(activeGroup);
-    this.companionMount.add(partnerGroup);
-    activeGroup.scale.set(1, 1, 1);
-    partnerGroup.scale.set(1, 1, 1);
-    activeGroup.rotation.y = this.facingYaw;
-    partnerGroup.rotation.y = this.compYaw;
-
+    this._syncHeroMounts();
     this._syncClubVisuals();
   }
 
   swapHero() {
-    const next = this.activeHero === 'levi' ? 'enzo' : 'levi';
+    const cycle = this.roster.enzo ? ['levi', 'enzo', 'noemi'] : ['levi', 'noemi'];
+    const idx = cycle.indexOf(this.activeHero);
+    const next = cycle[(idx + 1) % cycle.length];
     this.setActiveHero(next, true);
     this.airFlapsLeft = this.activeHero === 'enzo' ? this.maxAirFlaps : 0;
     return this.activeHero;
   }
 
+  setRoster({ levi = true, enzo = false, noemi = true } = {}) {
+    this.roster.levi = Boolean(levi);
+    this.roster.enzo = Boolean(enzo);
+    this.roster.noemi = Boolean(noemi);
+    if (this.activeHero === 'enzo' && !this.roster.enzo) {
+      this.activeHero = 'levi';
+    }
+    this._syncHeroMounts();
+  }
+
   setCompanionEnabled(enabled) {
     this.companionEnabled = Boolean(enabled);
-    this.companionRoot.visible = this.companionEnabled;
+    if (enabled && arguments.length === 1) {
+      // Compatibilidade quando a Fase 1 liberta o Enzo durante a partida
+      if (this.companionIds[0] !== 'enzo' && !this.roster.enzo) {
+        this.roster.enzo = true;
+      }
+    }
+    this._syncHeroMounts();
+
     if (!this.companionEnabled) {
+      this.companionRoot.visible = false;
+      this.companion2Root.visible = false;
       this.companionShadowMesh.visible = false;
+      this.companion2ShadowMesh.visible = false;
     } else {
       this.companionRoot.position.set(
-        this.position.x + (this.activeHero === 'levi' ? -1.35 : 1.35),
-        this.position.y + (this.activeHero === 'levi' ? 1.5 : 0),
-        Math.min(14.0, this.position.z + 1.35)
+        this.position.x - 1.25,
+        this.position.y + (this.companionIds[0] === 'enzo' ? 1.45 : 0),
+        Math.min(28.0, this.position.z + 1.25)
+      );
+      this.companion2Root.position.set(
+        this.position.x + 1.25,
+        this.position.y + (this.companionIds[1] === 'enzo' ? 1.45 : 0),
+        Math.min(28.0, this.position.z + 1.45)
       );
     }
   }
@@ -614,6 +1220,19 @@ export class Player {
     this.leviClubMesh.visible = hasClub && this.activeHero === 'levi';
     this.enzoClubMesh.visible = hasClub && this.activeHero === 'enzo';
     this.clubAura.visible = hasClub;
+    if (this.noemiStaffTipMat) {
+      if (hasClub) {
+        this.noemiStaffTipMat.color.setHex(0xffeb66);
+        this.noemiStaffTipMat.emissive.setHex(0xff9900);
+        this.noemiStaffTipMat.emissiveIntensity = 1.25;
+        this.noemiStaffTip.scale.setScalar(1.45);
+      } else {
+        this.noemiStaffTipMat.color.setHex(0xedd6a6);
+        this.noemiStaffTipMat.emissive.setHex(0x735224);
+        this.noemiStaffTipMat.emissiveIntensity = 0.25;
+        this.noemiStaffTip.scale.setScalar(1.0);
+      }
+    }
   }
 
   _spawnDust(surfaceMaterial) {
@@ -660,7 +1279,7 @@ export class Player {
     }
   }
 
-  reset(heroId = 'levi', companionEnabled = false, spawnPos = null) {
+  reset(heroId = 'levi', enzoUnlocked = false, spawnPos = null) {
     const sx = spawnPos ? spawnPos.x : 0;
     const sy = spawnPos ? spawnPos.y : 0;
     const sz = spawnPos ? spawnPos.z : 1.5;
@@ -673,6 +1292,8 @@ export class Player {
     this.jumpBufferTimer = 0;
     this.airFlapsLeft = heroId === 'enzo' ? this.maxAirFlaps : 0;
     this.flapAnimTimer = 0;
+    this.climbBoostCooldown = 0;
+    this.climbSpinTimer = 0;
     this.hearts = 5;
     this.maxHearts = 5;
     this.invulnTimer = 0;
@@ -690,6 +1311,7 @@ export class Player {
     this.dustTimer = 0;
     this.facingYaw = Math.PI;
     this.compYaw = Math.PI;
+    this.comp2Yaw = Math.PI;
 
     this.activeMount.visible = true;
     this.activeMount.scale.set(1, 1, 1);
@@ -705,9 +1327,13 @@ export class Player {
     this.shadowRingMesh.position.set(sx, sy + 0.045, sz);
     this.shadowRingMesh.visible = false;
     this.companionShadowMesh.visible = false;
+    this.companion2ShadowMesh.visible = false;
 
+    this.roster.levi = true;
+    this.roster.enzo = Boolean(enzoUnlocked);
+    this.roster.noemi = true;
     this.setActiveHero(heroId, false);
-    this.setCompanionEnabled(companionEnabled);
+    this.setCompanionEnabled(true);
 
     for (let i = 0; i < this.dustPool.length; i++) {
       this.dustPool[i].active = false;
@@ -810,7 +1436,7 @@ export class Player {
     this.onGround = false;
   }
 
-  update(dt, moveInput, levelBuilder, bossPos, windPushX = 0, barrierCallbacks = null) {
+  update(dt, moveInput, levelBuilder, bossPos, windPushX = 0, barrierCallbacks = null, extraColliders = null, jumpHeld = false) {
     const elapsed = performance.now() / 1000;
     this._updateDustPool(dt);
 
@@ -865,6 +1491,8 @@ export class Player {
     }
 
     if (this.flapAnimTimer > 0) this.flapAnimTimer = Math.max(0, this.flapAnimTimer - dt);
+    if (this.climbBoostCooldown > 0) this.climbBoostCooldown = Math.max(0, this.climbBoostCooldown - dt);
+    if (this.climbSpinTimer > 0) this.climbSpinTimer = Math.max(0, this.climbSpinTimer - dt);
     if (this.swingTimer > 0) this.swingTimer = Math.max(0, this.swingTimer - dt);
     if (this.swingCooldown > 0) this.swingCooldown = Math.max(0, this.swingCooldown - dt);
     if (this.boostTimer > 0) this.boostTimer = Math.max(0, this.boostTimer - dt);
@@ -891,17 +1519,29 @@ export class Player {
       this.velocity.z = targetVz;
     }
 
-    const vx = this.velocity.x + windPushX + (this.onGround ? this.platformVx : 0);
-    const vz = this.velocity.z + (this.onGround ? this.platformVz : 0);
+    let fluidVx = 0;
+    let fluidVz = 0;
+    if (levelBuilder.getFluidPushAt) {
+      levelBuilder.getFluidPushAt(this.position.x, this.position.y, this.position.z, this._fluidPushVec);
+      fluidVx = this._fluidPushVec.x;
+      fluidVz = this._fluidPushVec.z;
+    }
+
+    const vx = this.velocity.x + windPushX + fluidVx + (this.onGround ? this.platformVx : 0);
+    const vz = this.velocity.z + fluidVz + (this.onGround ? this.platformVz : 0);
 
     this.position.x += vx * dt;
     this.position.z += vz * dt;
+
+    levelBuilder.resolveSolidCollisions?.(this.position, this.radius, this.position.y, extraColliders);
 
     if (bossPos) {
       const dx = this.position.x - bossPos.x;
       const dz = this.position.z - bossPos.z;
       const dist = Math.hypot(dx, dz);
-      const minBossDist = levelBuilder.config.layoutType === 'bossArena' ? 2.85 : 1.85;
+      const isArenaBoss =
+        levelBuilder.config.layoutType === 'bossArena' || levelBuilder.config.layoutType === 'skyFortress';
+      const minBossDist = isArenaBoss ? 2.85 : 1.85;
       if (dist < minBossDist && dist > 0.001) {
         this.position.x = bossPos.x + (dx / dist) * minBossDist;
         this.position.z = bossPos.z + (dz / dist) * minBossDist;
@@ -914,6 +1554,7 @@ export class Player {
     if (
       !levelBuilder.config.hasEdgeDrop ||
       levelBuilder.config.layoutType === 'bossArena' ||
+      levelBuilder.config.layoutType === 'skyFortress' ||
       levelBuilder.config.layoutType === 'hubIsland'
     ) {
       levelBuilder.clampPositionToSafeBounds(this.position);
@@ -921,7 +1562,10 @@ export class Player {
       this.position.z = Math.max(-72.0, Math.min(3.5, this.position.z));
     }
 
-    const activeFlaps = this.superPowerTimer > 0 ? this.maxAirFlaps + 1 : this.maxAirFlaps;
+    const gravMult = levelBuilder.getGravityMultAt
+      ? levelBuilder.getGravityMultAt(this.position.x, this.position.y, this.position.z)
+      : 1.0;
+    const activeFlaps = this.superPowerTimer > 0 ? this.maxAirFlaps + 1 : this.maxAirFlaps + (gravMult < 0.8 ? 1 : 0);
     if (this.onGround) {
       this.coyoteTimer = 0.14;
       this.airFlapsLeft = this.activeHero === 'enzo' ? activeFlaps : 0;
@@ -935,7 +1579,8 @@ export class Player {
 
     if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
       const jumpMult = this.superPowerTimer > 0 ? 1.18 : 1.0;
-      this.velocity.y = (this.activeHero === 'enzo' ? 10.6 : this.jumpSpeed) * jumpMult;
+      const baseImpulse = this.activeHero === 'enzo' ? 10.6 : this.activeHero === 'noemi' ? 11.8 : this.jumpSpeed;
+      this.velocity.y = baseImpulse * jumpMult;
       this.onGround = false;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
@@ -943,16 +1588,41 @@ export class Player {
       this.soundFX.playJump();
     }
 
+    // Agilidade de Escalada / Impulso de Cipó exclusivo da Noemi perto de bordas altas
+    if (
+      this.activeHero === 'noemi' &&
+      (this.jumpBufferTimer > 0 || jumpHeld) &&
+      this.climbBoostCooldown <= 0 &&
+      levelBuilder.getClimbBoostTarget
+    ) {
+      const ledge = levelBuilder.getClimbBoostTarget(this.position.x, this.position.y, this.position.z);
+      if (ledge) {
+        const neededVy = ledge.topY - this.position.y > 1.7 ? 14.2 : 12.6;
+        if (this.velocity.y < neededVy) {
+          this.velocity.y = neededVy;
+          this.onGround = false;
+          this.coyoteTimer = 0;
+          this.jumpBufferTimer = 0;
+          this.climbBoostCooldown = 0.55;
+          this.climbSpinTimer = 0.36;
+          this.activeMount.scale.set(0.84, 1.26, 0.84);
+          this.soundFX.playBounce();
+          this._spawnDust('dirt');
+        }
+      }
+    }
+
     const wasOnGround = this.onGround;
     const prevY = this.position.y;
 
+    const baseGrav = this.gravity * gravMult;
     const effGravity =
       !this.onGround && this.activeHero === 'enzo' && this.velocity.y < 0
-        ? this.gravity * 0.54
-        : this.gravity;
+        ? baseGrav * 0.54
+        : baseGrav;
     this.velocity.y -= effGravity * dt;
     if (!this.onGround && this.activeHero === 'enzo') {
-      this.velocity.y = Math.max(this.velocity.y, -4.4);
+      this.velocity.y = Math.max(this.velocity.y, gravMult < 0.8 ? -2.9 : -4.4);
     }
     this.position.y += this.velocity.y * dt;
 
@@ -1044,7 +1714,9 @@ export class Player {
       if (alt > 0.25) {
         this.shadowRingMesh.position.set(this.position.x, shadowSurf.y + 0.046, this.position.z);
         this.shadowRingMesh.scale.setScalar(Math.max(0.65, 1.05 - alt * 0.04));
-        this.shadowRingMesh.material.color.setHex(this.activeHero === 'enzo' ? 0x6ef2ff : 0xffdf6b);
+        this.shadowRingMesh.material.color.setHex(
+          this.activeHero === 'enzo' ? 0x6ef2ff : this.activeHero === 'noemi' ? 0x3ef0d0 : 0xffdf6b
+        );
         this.shadowRingMesh.material.opacity = Math.min(0.85, 0.25 + alt * 0.14);
         this.shadowRingMesh.visible = true;
       } else {
@@ -1066,7 +1738,7 @@ export class Player {
 
     const surfaceMat = surface.hasGround ? surface.material : levelBuilder.getSurfaceMaterial(this.position.z);
     this._animateActiveHero(dt, elapsed, this.velocity.x, this.velocity.z, surfaceMat);
-    this._updateCompanion(dt, elapsed, levelBuilder);
+    this._updateCompanion(dt, elapsed, levelBuilder, extraColliders);
 
     return { fellIntoHazard };
   }
@@ -1098,6 +1770,9 @@ export class Player {
     if (this.activeHero === 'levi') {
       this.leviGroup.rotation.y = this.facingYaw;
       this._animateLeviRig(this.leviBody, this.leviTail, this.leviLeftLeg, this.leviRightLeg, this.leviLeftArm, this.leviRightArm, dt, elapsed, speed, this.onGround, true);
+    } else if (this.activeHero === 'noemi') {
+      this.noemiGroup.rotation.y = this.facingYaw;
+      this._animateNoemiRig(dt, elapsed, speed, this.onGround, true);
     } else {
       this.enzoGroup.rotation.y = this.facingYaw;
       this._animateEnzoRig(dt, elapsed, speed, this.onGround, true);
@@ -1185,21 +1860,74 @@ export class Player {
     }
   }
 
-  _updateCompanion(dt, elapsed, levelBuilder) {
-    if (!this.companionEnabled) {
-      this.companionRoot.visible = false;
+  _animateNoemiRig(dt, elapsed, speed, grounded, isPlayer) {
+    if (grounded && speed > 0.45) {
+      const cycle = isPlayer
+        ? (this.walkCycle += dt * speed * 2.35)
+        : (this.comp2WalkCycle += dt * speed * 2.35);
+      const swing = Math.sin(cycle) * 0.68;
+      this.noemiLeftLeg.rotation.x = swing;
+      this.noemiRightLeg.rotation.x = -swing;
+      this.noemiBody.position.y = Math.abs(Math.sin(cycle)) * 0.08;
+      this.noemiLeftArm.rotation.x = -swing * 0.52;
+    } else if (!grounded) {
+      this.noemiLeftLeg.rotation.x = -0.42;
+      this.noemiRightLeg.rotation.x = 0.32;
+      this.noemiBody.position.y = 0;
+      this.noemiLeftArm.rotation.x = -0.75;
+    } else {
+      this.noemiLeftLeg.rotation.x *= 0.82;
+      this.noemiRightLeg.rotation.x *= 0.82;
+      this.noemiBody.position.y = Math.sin(elapsed * 3.8) * 0.025;
+      this.noemiLeftArm.rotation.x = Math.sin(elapsed * 2.2) * 0.06;
+    }
+
+    if (this.noemiPetWingL && this.noemiPetWingR) {
+      const wingFlutter = Math.sin(elapsed * 7.2) * 0.22;
+      this.noemiPetWingL.rotation.z = 1.15 + wingFlutter;
+      this.noemiPetWingR.rotation.z = -1.15 - wingFlutter;
+    }
+
+    if (isPlayer && this.climbSpinTimer > 0) {
+      const p = 1 - this.climbSpinTimer / 0.36;
+      this.noemiRightArm.rotation.x = -2.2 + Math.sin(p * Math.PI * 2) * 0.7;
+      this.noemiStaffMesh.rotation.x = 0.2 + p * Math.PI * 2;
+      this.noemiRightArm.rotation.y = 0;
+    } else if (isPlayer && this.swingTimer > 0) {
+      const p = 1 - this.swingTimer / 0.34;
+      this.noemiRightArm.rotation.x = -1.6 + Math.sin(p * Math.PI) * 2.4;
+      this.noemiRightArm.rotation.y = Math.sin(p * Math.PI) * 0.85;
+      this.noemiStaffMesh.rotation.x = 0.72;
+    } else if (isPlayer && this.clubTimer > 0) {
+      this.noemiRightArm.rotation.x = -0.4 + Math.sin(elapsed * 8) * 0.14;
+      this.noemiRightArm.rotation.y = 0;
+      this.noemiStaffMesh.rotation.x = 0.72;
+    } else {
+      this.noemiRightArm.rotation.x = -this.noemiLeftArm.rotation.x * 0.65 - 0.18;
+      this.noemiRightArm.rotation.y = 0;
+      this.noemiStaffMesh.rotation.x = 0.72;
+    }
+  }
+
+  _stepCompanionSlot(slotIdx, heroId, totalActive, dt, elapsed, levelBuilder, extraColliders) {
+    const slotRoot = slotIdx === 0 ? this.companionRoot : this.companion2Root;
+    const shadowMesh = slotIdx === 0 ? this.companionShadowMesh : this.companion2ShadowMesh;
+    if (!heroId) {
+      slotRoot.visible = false;
+      shadowMesh.visible = false;
       return;
     }
-    this.companionRoot.visible = true;
+    slotRoot.visible = true;
 
     const px = this.position.x;
     const py = this.position.y;
     const pz = this.position.z;
 
-    const backX = -Math.sin(this.facingYaw) * 1.25;
-    const backZ = -Math.cos(this.facingYaw) * 1.25;
+    const distBack = totalActive > 1 ? 1.45 : 1.25;
+    const backX = -Math.sin(this.facingYaw) * distBack;
+    const backZ = -Math.cos(this.facingYaw) * distBack;
     const sideAngle = this.facingYaw + Math.PI * 0.5;
-    const sideSign = this.activeHero === 'levi' ? -1.15 : 1.15;
+    const sideSign = slotIdx === 0 ? -1.18 : 1.18;
 
     const tx = px + backX + Math.sin(sideAngle) * sideSign;
     const tz = pz + backZ + Math.cos(sideAngle) * sideSign;
@@ -1207,15 +1935,13 @@ export class Player {
     let ty = py;
     let compGrounded = true;
 
-    if (this.activeHero === 'levi') {
-      // Enzo voa suavemente acompanhando o primo Levi
-      ty = py + 1.45 + Math.sin(elapsed * 4.2) * 0.18;
+    if (heroId === 'enzo') {
+      ty = py + 1.48 + Math.sin(elapsed * 4.2 + slotIdx) * 0.18;
       compGrounded = false;
     } else {
-      // Levi acompanha na superfície segura ou pula ao lado
-      const surf = levelBuilder.getSurfaceAt(tx, tz, py + 1.5);
+      const surf = levelBuilder.getSurfaceAt(tx, tz, Math.max(py, slotRoot.position.y) + 1.6);
       if (!surf.hasGround) {
-        ty = py + 0.45 + Math.sin(elapsed * 5.0) * 0.14;
+        ty = py + 0.45 + Math.sin(elapsed * 5.0 + slotIdx) * 0.14;
         compGrounded = false;
       } else {
         ty = surf.y;
@@ -1223,29 +1949,52 @@ export class Player {
       }
     }
 
-    const prevX = this.companionRoot.position.x;
-    const prevZ = this.companionRoot.position.z;
+    const prevX = slotRoot.position.x;
+    const prevZ = slotRoot.position.z;
     const blend = 1 - Math.exp(-6.5 * dt);
 
-    this.companionRoot.position.x = THREE.MathUtils.lerp(prevX, tx, blend);
-    this.companionRoot.position.y = THREE.MathUtils.lerp(this.companionRoot.position.y, ty, blend * 1.15);
-    this.companionRoot.position.z = THREE.MathUtils.lerp(prevZ, tz, blend);
+    slotRoot.position.x = THREE.MathUtils.lerp(prevX, tx, blend);
+    slotRoot.position.y = THREE.MathUtils.lerp(slotRoot.position.y, ty, blend * 1.15);
+    slotRoot.position.z = THREE.MathUtils.lerp(prevZ, tz, blend);
 
-    const mvX = (this.companionRoot.position.x - prevX) / Math.max(0.001, dt);
-    const mvZ = (this.companionRoot.position.z - prevZ) / Math.max(0.001, dt);
+    levelBuilder.resolveSolidCollisions?.(
+      slotRoot.position,
+      0.44,
+      slotRoot.position.y,
+      extraColliders
+    );
+    if (heroId !== 'enzo') {
+      const resolvedSurf = levelBuilder.getSurfaceAt(
+        slotRoot.position.x,
+        slotRoot.position.z,
+        Math.max(py, slotRoot.position.y) + 1.5
+      );
+      if (resolvedSurf.hasGround) {
+        slotRoot.position.y = Math.max(slotRoot.position.y, resolvedSurf.y);
+      }
+    }
+
+    const mvX = (slotRoot.position.x - prevX) / Math.max(0.001, dt);
+    const mvZ = (slotRoot.position.z - prevZ) / Math.max(0.001, dt);
     const compSpeed = Math.hypot(mvX, mvZ);
 
+    const curYaw = slotIdx === 0 ? this.compYaw : this.comp2Yaw;
     const targetYaw = compSpeed > 0.35 ? Math.atan2(mvX, mvZ) : this.facingYaw;
-    let diff = targetYaw - this.compYaw;
+    let diff = targetYaw - curYaw;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    this.compYaw += diff * Math.min(1, dt * 10);
+    const nextYaw = curYaw + diff * Math.min(1, dt * 10);
+    if (slotIdx === 0) this.compYaw = nextYaw;
+    else this.comp2Yaw = nextYaw;
 
-    if (this.activeHero === 'levi') {
-      this.enzoGroup.rotation.y = this.compYaw;
+    if (heroId === 'enzo') {
+      this.enzoGroup.rotation.y = nextYaw;
       this._animateEnzoRig(dt, elapsed, compSpeed, compGrounded, false);
+    } else if (heroId === 'noemi') {
+      this.noemiGroup.rotation.y = nextYaw;
+      this._animateNoemiRig(dt, elapsed, compSpeed, compGrounded, false);
     } else {
-      this.leviGroup.rotation.y = this.compYaw;
+      this.leviGroup.rotation.y = nextYaw;
       this._animateLeviRig(
         this.leviBody,
         this.leviTail,
@@ -1262,22 +2011,31 @@ export class Player {
     }
 
     const compSurf = levelBuilder.getSurfaceAt(
-      this.companionRoot.position.x,
-      this.companionRoot.position.z,
-      this.companionRoot.position.y + 1.0
+      slotRoot.position.x,
+      slotRoot.position.z,
+      slotRoot.position.y + 1.0
     );
     if (compSurf.hasGround) {
-      const compAlt = Math.max(0, this.companionRoot.position.y - compSurf.y);
-      this.companionShadowMesh.position.set(
-        this.companionRoot.position.x,
-        compSurf.y + 0.038,
-        this.companionRoot.position.z
-      );
-      this.companionShadowMesh.scale.setScalar(Math.max(0.45, 1.0 - compAlt * 0.08));
-      this.companionShadowMesh.material.opacity = Math.max(0.12, 0.3 - compAlt * 0.03);
-      this.companionShadowMesh.visible = true;
+      const compAlt = Math.max(0, slotRoot.position.y - compSurf.y);
+      shadowMesh.position.set(slotRoot.position.x, compSurf.y + 0.038, slotRoot.position.z);
+      shadowMesh.scale.setScalar(Math.max(0.45, 1.0 - compAlt * 0.08));
+      shadowMesh.material.opacity = Math.max(0.12, 0.3 - compAlt * 0.03);
+      shadowMesh.visible = true;
     } else {
-      this.companionShadowMesh.visible = false;
+      shadowMesh.visible = false;
     }
+  }
+
+  _updateCompanion(dt, elapsed, levelBuilder, extraColliders = null) {
+    if (!this.companionEnabled) {
+      this.companionRoot.visible = false;
+      this.companion2Root.visible = false;
+      this.companionShadowMesh.visible = false;
+      this.companion2ShadowMesh.visible = false;
+      return;
+    }
+    const totalActive = (this.companionIds[0] ? 1 : 0) + (this.companionIds[1] ? 1 : 0);
+    this._stepCompanionSlot(0, this.companionIds[0], totalActive, dt, elapsed, levelBuilder, extraColliders);
+    this._stepCompanionSlot(1, this.companionIds[1], totalActive, dt, elapsed, levelBuilder, extraColliders);
   }
 }

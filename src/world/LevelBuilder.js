@@ -1,4 +1,11 @@
 import * as THREE from 'three';
+import {
+  EXTENDED_LEVEL_CONFIGS,
+  buildStage7CrystalCavern,
+  buildStage8RiverRapids,
+  buildStage9LunarRuins,
+  buildStage10SkyFortress
+} from './ExtendedStages.js';
 
 export const LEVEL_CONFIGS = [
   {
@@ -35,9 +42,9 @@ export const LEVEL_CONFIGS = [
     story: {
       title: 'O Resgate do Primo Enzo!',
       narrative:
-        'Na ensolarada Ilha de Massapê, no incrível mundo jurássico do Ceará, o pequeno dinossauro Levi pintou seu cabelo de branco com estilo de herói e brincava entre cogumelos gigantes com seu primo Enzo, um corajoso dinossauro voador de asas azuis! De repente, o gigantesco Rei T-Rex invadiu Massapê, roubou os 4 Ovos Dourados e prendeu Enzo em uma jaula na clareira da selva! Levi partiu correndo pela trilha para usar os cogumelos-mola, alcançar as copas das árvores e libertar seu primo!',
+        'Na ensolarada Ilha de Massapê, no mundo jurássico do Ceará, o corajoso Levi de cabelo branco recebeu a ajuda de sua corajosa prima Noemi, a exploradora vinda da vizinha Ilha de Feiticeiro! De repente, o gigantesco Rei T-Rex invadiu Massapê, roubou os 4 Ovos Dourados e prendeu o primo voador Enzo em uma jaula na selva! Juntos, os primos Levi e Noemi partiram pela trilha saltando pelos cogumelos para salvar Enzo!',
       mission:
-        '🎯 Missão de Levi e Enzo: Pule nos cogumelos gigantes, liberte Enzo da jaula, colete 4 Ovos Dourados e entre no portal!'
+        '🎯 Missão dos Primos: Pule nos cogumelos, liberte Enzo da jaula, colete 4 Ovos Dourados e entre no portal!'
     }
   },
   {
@@ -74,9 +81,9 @@ export const LEVEL_CONFIGS = [
     story: {
       title: 'Jangadas Sobre o Pântano Mágico',
       narrative:
-        'Agora livres e juntos, Levi e Enzo chegaram às Ilhas do Pântano Mágico! Aqui não há estrada firme: antigas jangadas de madeira deslizam sobre águas turquesas brilhantes enquanto gêiseres de vapor lançam os aventureiros para ilhas suspensas! Enzo plana sobre a água enquanto Levi guia o caminho para recuperar os 6 Âmbares Antigos guardados por pterodáctilos!',
+        'Agora reunidos, Levi, Enzo e sua prima Noemi da Ilha de Feiticeiro chegaram às Ilhas do Pântano Mágico! Aqui jangadas de madeira deslizam sobre águas turquesas enquanto gêiseres lançam os aventureiros para o alto! Enzo plana sobre a água, Noemi escala as bordas com agilidade e Levi guia o trio até os 6 Âmbares Antigos!',
       mission:
-        '🎯 Missão da Dupla: Pegue carona nas jangadas móveis, salte nos gêiseres e colete os 6 Âmbares!'
+        '🎯 Missão do Trio: Pegue carona nas jangadas móveis, salte nos gêiseres e colete os 6 Âmbares!'
     }
   },
   {
@@ -113,9 +120,9 @@ export const LEVEL_CONFIGS = [
     story: {
       title: 'Escalada em Zigue-Zague no Vulcão',
       narrative:
-        'Furioso, o Rei T-Rex bloqueou os patamares do vulcão com cortinas de magma ardente! Para chegar ao alto, Levi e Enzo precisam escalar quatro grandes andares em zigue-zague, desviar das bolas de fogo que descem pelas rampas e pisar nos Cristais de Água mágicos para apagar as barreiras e resgatar os 5 Ovos de Fogo!',
+        'Furioso, o Rei T-Rex bloqueou os patamares do vulcão com cortinas de magma ardente! Para chegar ao alto, os primos Levi, Enzo e Noemi precisam escalar quatro grandes andares em zigue-zague, desviar das bolas de fogo que descem pelas rampas e pisar nos Cristais de Água mágicos para apagar as barreiras e resgatar os 5 Ovos de Fogo!',
       mission:
-        '🎯 Missão da Dupla: Suba em zigue-zague, pise nos cristais azuis para apagar o fogo e colete 5 Ovos de Fogo!'
+        '🎯 Missão do Trio: Suba em zigue-zague, pise nos cristais azuis para apagar o fogo e colete 5 Ovos de Fogo!'
     }
   },
   {
@@ -152,9 +159,9 @@ export const LEVEL_CONFIGS = [
     story: {
       title: 'Asas nas Correntes do Cânion',
       narrative:
-        'Nas alturas do Cânion dos Ventos, grandes pilares de pedra flutuam sobre o desfiladeiro! Colunas brilhantes de ar sobem do abismo recarregando as asas de Enzo no meio do voo e impulsionando Levi pelos céus. Equilibre-se contra as rajadas laterais e atravesse os anéis do céu para resgatar os 7 Cristais Azuis!',
+        'Nas alturas do Cânion dos Ventos, grandes pilares de pedra flutuam sobre o desfiladeiro! Colunas brilhantes de ar sobem do abismo recarregando as asas de Enzo no meio do voo e impulsionando os primos Levi e Noemi pelos céus. Equilibre-se contra as rajadas laterais e atravesse os anéis do céu para resgatar os 7 Cristais Azuis!',
       mission:
-        '🎯 Missão da Dupla: Entre nas correntes de vento ascendentes, controle o voo e pegue 7 Cristais Azuis!'
+        '🎯 Missão do Trio: Entre nas correntes de vento ascendentes, controle o voo e pegue 7 Cristais Azuis!'
     }
   },
   {
@@ -191,9 +198,9 @@ export const LEVEL_CONFIGS = [
     story: {
       title: 'Velocidade e Cristais na Caverna Gelada',
       narrative:
-        'Dentro da caverna pré-histórica, o caminho virou uma pista veloz de gelo com faixas turbo brilhantes! Blocos gigantes de cristal congelado bloqueiam atalhos cheios de Ovos Congelados, enquanto estalactites tremem no teto. Pegue impulso nas setas turbo e use a Clava de Osso para estilhaçar os muros de gelo!',
+        'Dentro da caverna pré-histórica, o caminho virou uma pista veloz de gelo com faixas turbo brilhantes! Blocos gigantes de cristal congelado bloqueiam atalhos cheios de Ovos Congelados, enquanto estalactites tremem no teto. Os primos pegam impulso nas setas turbo e usam a Clava de Osso ou o Cajado Dourado para estilhaçar os muros de gelo!',
       mission:
-        '🎯 Missão da Dupla: Use as placas turbo, quebre blocos de gelo com a Clava e colete 8 Ovos Congelados!'
+        '🎯 Missão do Trio: Use as placas turbo, quebre blocos de gelo e colete 8 Ovos Congelados!'
     }
   },
   {
@@ -234,7 +241,8 @@ export const LEVEL_CONFIGS = [
       mission:
         '🎯 Batalha Final: Pule sobre as ondas de fogo, pegue 6 Ovos Ancestrais e ative as 3 alavancas da arena!'
     }
-  }
+  },
+  ...EXTENDED_LEVEL_CONFIGS
 ];
 
 export const TRAIL_START_Z = 4.0;
@@ -253,8 +261,9 @@ export const SUMMIT_Y = 14.0;
  * 6) Arena circular 360° contra o Rei T-Rex
  */
 export class LevelBuilder {
-  constructor(scene) {
+  constructor(scene, soundFX = null) {
     this.scene = scene;
+    this.soundFX = soundFX;
     this.worldGroup = new THREE.Group();
     this.scene.add(this.worldGroup);
 
@@ -280,6 +289,14 @@ export class LevelBuilder {
     this.flameGates = [];
     this.gateSwitches = [];
     this.breakableBlocks = [];
+    this.rhythmPlatforms = [];
+    this.sinkingPlatforms = [];
+    this.crumblingPlatforms = [];
+    this.fluidZones = [];
+    this.gravityZones = [];
+    this.airCrystals = [];
+    this.solidColliders = [];
+    this._lastRhythmGroup = -1;
     this.arenaConfig = null;
     this.zigzagWaypoints = [];
 
@@ -290,6 +307,7 @@ export class LevelBuilder {
     this.dinoAnchors = [];
     this.pteroSpecs = [];
     this.spikeLogSpecs = [];
+    this.totemSpecs = [];
 
     this._bossPos = new THREE.Vector3(-2.2, 11.5, -70.5);
     this._portalPos = new THREE.Vector3(1.8, 11.5, -72.0);
@@ -309,6 +327,8 @@ export class LevelBuilder {
 
     this._setupLighting();
     this._initAirMotesPool();
+    this.cavernLight = new THREE.PointLight(0x66e8ff, 0, 20);
+    this.scene.add(this.cavernLight);
   }
 
   _setupLighting() {
@@ -384,6 +404,14 @@ export class LevelBuilder {
     this.flameGates = [];
     this.gateSwitches = [];
     this.breakableBlocks = [];
+    this.rhythmPlatforms = [];
+    this.sinkingPlatforms = [];
+    this.crumblingPlatforms = [];
+    this.fluidZones = [];
+    this.gravityZones = [];
+    this.airCrystals = [];
+    this.solidColliders = [];
+    this._lastRhythmGroup = -1;
     this.arenaConfig = null;
     this.zigzagWaypoints = [];
     this.collectibleAnchors = [];
@@ -392,6 +420,7 @@ export class LevelBuilder {
     this.dinoAnchors = [];
     this.pteroSpecs = [];
     this.spikeLogSpecs = [];
+    this.totemSpecs = [];
     this.smokePuffs = [];
     this.clouds = [];
     this.waterfalls = [];
@@ -404,7 +433,11 @@ export class LevelBuilder {
     this.portalOpen = false;
 
     this.scene.background = new THREE.Color(this.config.skyColor);
-    this.scene.fog = new THREE.Fog(this.config.fogColor, 46, 155);
+    this.scene.fog = new THREE.Fog(
+      this.config.fogColor,
+      this.config.layoutType === 'crystalCavern' ? 32 : 46,
+      this.config.layoutType === 'crystalCavern' ? 115 : 155
+    );
 
     this._applyLightingTheme();
     this._configureAirMotes();
@@ -420,11 +453,21 @@ export class LevelBuilder {
       this._buildStage4SkyUpdrafts();
     } else if (layout === 'iceSlide') {
       this._buildStage5IceSlide();
+    } else if (layout === 'crystalCavern') {
+      buildStage7CrystalCavern(this);
+    } else if (layout === 'riverRapids') {
+      buildStage8RiverRapids(this);
+    } else if (layout === 'lunarRuins') {
+      buildStage9LunarRuins(this);
+    } else if (layout === 'skyFortress') {
+      buildStage10SkyFortress(this);
     } else {
       this._buildStage6BossArena();
     }
 
-    this._buildVolcanoesAndClouds();
+    if (layout !== 'crystalCavern') {
+      this._buildVolcanoesAndClouds();
+    }
     this._buildPortal();
 
     return {
@@ -464,12 +507,39 @@ export class LevelBuilder {
       this.hemiLight.intensity = 1.12;
       this.dirLight.color.setHex(0xdff7ff);
       this.dirLight.intensity = 1.38;
+    } else if (id === 7) {
+      this.hemiLight.color.setHex(0x7c7aff);
+      this.hemiLight.groundColor.setHex(0x16143b);
+      this.hemiLight.intensity = 0.86;
+      this.dirLight.color.setHex(0x8ae8ff);
+      this.dirLight.intensity = 1.08;
+    } else if (id === 8) {
+      this.hemiLight.color.setHex(0xc4f8ff);
+      this.hemiLight.groundColor.setHex(0x1e5c4a);
+      this.hemiLight.intensity = 1.12;
+      this.dirLight.color.setHex(0xfff0c4);
+      this.dirLight.intensity = 1.52;
+    } else if (id === 9) {
+      this.hemiLight.color.setHex(0xffe1a8);
+      this.hemiLight.groundColor.setHex(0x4d346b);
+      this.hemiLight.intensity = 1.08;
+      this.dirLight.color.setHex(0xffd788);
+      this.dirLight.intensity = 1.46;
+    } else if (id === 10) {
+      this.hemiLight.color.setHex(0xd09cff);
+      this.hemiLight.groundColor.setHex(0x361442);
+      this.hemiLight.intensity = 0.96;
+      this.dirLight.color.setHex(0xffcf7d);
+      this.dirLight.intensity = 1.48;
     } else {
       this.hemiLight.color.setHex(0xffbe99);
       this.hemiLight.groundColor.setHex(0x521712);
       this.hemiLight.intensity = 0.98;
       this.dirLight.color.setHex(0xffad70);
       this.dirLight.intensity = 1.45;
+    }
+    if (this.cavernLight) {
+      this.cavernLight.intensity = id === 7 ? 2.4 : 0;
     }
   }
 
@@ -482,7 +552,9 @@ export class LevelBuilder {
           ? 0xe6fbff
           : type === 'dust'
             ? 0xffcf94
-            : 0xff8024;
+            : type === 'crystal'
+              ? 0x75f4ff
+              : 0xff8024;
     for (let i = 0; i < this.airMotes.length; i++) {
       this.airMotes[i].mesh.material.color.setHex(colorHex);
     }
@@ -2400,6 +2472,33 @@ export class LevelBuilder {
       }
     }
 
+    // 5. Plataformas Rítmicas da Caverna (Fase 7)
+    for (let i = 0; i < this.rhythmPlatforms.length; i++) {
+      const p = this.rhythmPlatforms[i];
+      if (!p.active) continue;
+      if (Math.abs(x - p.x) <= p.halfW + 0.25 && Math.abs(z - p.z) <= p.halfD + 0.25) {
+        consider(p.y, p.x, p.halfW, p.material, false);
+      }
+    }
+
+    // 6. Troncos flutuantes que afundam (Fase 8)
+    for (let i = 0; i < this.sinkingPlatforms.length; i++) {
+      const s = this.sinkingPlatforms[i];
+      if (s.sunk) continue;
+      if (Math.abs(x - s.x) <= s.halfW + 0.26 && Math.abs(z - s.z) <= s.halfD + 0.26) {
+        consider(s.curY, s.x, s.halfW, s.material, false);
+      }
+    }
+
+    // 7. Blocos que desabam das Ruínas Lunares (Fase 9)
+    for (let i = 0; i < this.crumblingPlatforms.length; i++) {
+      const c = this.crumblingPlatforms[i];
+      if (c.state === 'fallen') continue;
+      if (Math.abs(x - c.x) <= c.halfW + 0.25 && Math.abs(z - c.z) <= c.halfD + 0.25) {
+        consider(c.baseY, c.x, c.halfW, c.material, false);
+      }
+    }
+
     if (best) return best;
     return {
       hasGround: false,
@@ -2413,9 +2512,89 @@ export class LevelBuilder {
     };
   }
 
+  getFluidPushAt(x, y, z, outVec) {
+    outVec.x = 0;
+    outVec.z = 0;
+    for (let i = 0; i < this.fluidZones.length; i++) {
+      const f = this.fluidZones[i];
+      if (x >= f.minX && x <= f.maxX && z >= f.minZ && z <= f.maxZ && y < 6.8) {
+        outVec.x += f.pushX;
+        outVec.z += f.pushZ;
+      }
+    }
+    return outVec;
+  }
+
+  getGravityMultAt(x, y, z) {
+    for (let i = 0; i < this.gravityZones.length; i++) {
+      const g = this.gravityZones[i];
+      if (x >= g.minX && x <= g.maxX && z >= g.minZ && z <= g.maxZ) {
+        return g.gravityMult;
+      }
+    }
+    return 1.0;
+  }
+
+  resolveSolidCollisions(pos, entityRadius = 0.52, footY = 0, extraColliders = null) {
+    const resolveList = (list) => {
+      if (!list) return;
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        if (footY > c.topY - 0.15 || footY + 1.5 < c.bottomY) continue;
+        const dx = pos.x - c.x;
+        const dz = pos.z - c.z;
+        const minDist = c.radius + entityRadius;
+        const distSq = dx * dx + dz * dz;
+        if (distSq < minDist * minDist) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            const push = minDist - dist;
+            pos.x += (dx / dist) * push;
+            pos.z += (dz / dist) * push;
+          } else {
+            pos.z += minDist;
+          }
+        }
+      }
+    };
+    resolveList(this.solidColliders);
+    resolveList(extraColliders);
+  }
+
+  getClimbBoostTarget(x, footY, z) {
+    for (let i = 0; i < this.surfaceBoxes.length; i++) {
+      const b = this.surfaceBoxes[i];
+      const topY = Math.max(b.yStart, b.yEnd);
+      const dy = topY - footY;
+      if (
+        dy > 0.55 &&
+        dy <= 3.4 &&
+        x >= b.minX - 1.35 &&
+        x <= b.maxX + 1.35 &&
+        z >= b.minZ - 1.35 &&
+        z <= b.maxZ + 1.35
+      ) {
+        return { topY };
+      }
+    }
+    for (let i = 0; i < this.surfaceDiscs.length; i++) {
+      const d = this.surfaceDiscs[i];
+      const dy = d.y - footY;
+      if (dy > 0.55 && dy <= 3.4 && Math.hypot(x - d.cx, z - d.cz) <= d.radius + 1.35) {
+        return { topY: d.y };
+      }
+    }
+    return null;
+  }
+
   getSafeFloorRefY(x, z) {
     if (this.config.layoutType === 'swampRafts') return 0.5;
     if (this.config.layoutType === 'skyUpdrafts') return 0.2;
+    if (this.config.layoutType === 'crystalCavern' || this.config.layoutType === 'lunarRuins') return -0.5;
+    if (this.config.layoutType === 'riverRapids') return 0.4;
+    if (this.config.layoutType === 'skyFortress') {
+      return z <= -29.0 ? this.arenaConfig.y - 0.4 : 0.2;
+    }
     if (this.config.layoutType === 'bossArena') {
       return z <= -15.5 ? this.arenaConfig.y : this.getContinuousPathY(z);
     }
@@ -2424,6 +2603,19 @@ export class LevelBuilder {
 
   clampPositionToSafeBounds(pos) {
     const layout = this.config.layoutType;
+    if (layout === 'skyFortress' && this.arenaConfig) {
+      if (pos.z <= this.arenaConfig.entryEndZ && pos.y >= this.arenaConfig.y - 1.4) {
+        const dx = pos.x - this.arenaConfig.cx;
+        const dz = pos.z - this.arenaConfig.cz;
+        const dist = Math.hypot(dx, dz);
+        const maxR = this.arenaConfig.radius - 0.55;
+        if (dist > maxR && dist > 0.001) {
+          pos.x = this.arenaConfig.cx + (dx / dist) * maxR;
+          pos.z = this.arenaConfig.cz + (dz / dist) * maxR;
+        }
+      }
+      return;
+    }
     if (layout === 'bossArena' && this.arenaConfig) {
       if (pos.z > this.arenaConfig.entryEndZ) {
         pos.x = THREE.MathUtils.clamp(pos.x, -2.4, 2.4);
@@ -2756,6 +2948,123 @@ export class LevelBuilder {
     }
     if (this.swampMesh) {
       this.swampMesh.material.emissiveIntensity = 0.48 + Math.sin(elapsed * 2.5) * 0.14;
+    }
+
+    // FASE 7: Plataformas Rítmicas sincronizadas com a música + luz da caverna
+    if (this.rhythmPlatforms.length > 0) {
+      const cycle = this.soundFX ? this.soundFX.getRhythmCycle(elapsed) : (elapsed * 1.1) % 2;
+      const activeGroup = cycle < 1.0 ? 0 : 1;
+      const localT = cycle - activeGroup;
+      if (this._lastRhythmGroup !== -1 && activeGroup !== this._lastRhythmGroup) {
+        this.soundFX?.playRhythmChime(activeGroup);
+      }
+      this._lastRhythmGroup = activeGroup;
+
+      for (let i = 0; i < this.rhythmPlatforms.length; i++) {
+        const p = this.rhythmPlatforms[i];
+        const isActive = p.groupIndex === activeGroup;
+        p.active = isActive;
+        if (isActive) {
+          p.mesh.scale.set(1, 1, 1);
+          const warn = localT > 0.74 ? Math.sin(elapsed * 34) > 0 : false;
+          p.mat.opacity = warn ? 0.45 : 0.94;
+          p.mat.emissiveIntensity = warn ? 0.28 : 0.98;
+        } else {
+          p.mesh.scale.set(0.84, 0.45, 0.84);
+          p.mat.opacity = 0.16;
+          p.mat.emissiveIntensity = 0.15;
+        }
+      }
+    }
+
+    if (this.cavernLight && playerPos && this.config.id === 7) {
+      this.cavernLight.position.set(playerPos.x, playerPos.y + 3.4, playerPos.z - 0.8);
+    }
+
+    // FASE 8: Troncos flutuantes que afundam quando pisados
+    for (let i = 0; i < this.sinkingPlatforms.length; i++) {
+      const s = this.sinkingPlatforms[i];
+      if (s.sunk) {
+        s.respawnTimer += dt;
+        if (s.respawnTimer >= 2.2) {
+          s.sunk = false;
+          s.standingTime = 0;
+          s.curY = s.baseY;
+          s.mat.emissiveIntensity = 0.2;
+          s.mesh.position.set(s.x, s.baseY - 0.22, s.z);
+          s.mesh.visible = true;
+        }
+        continue;
+      }
+
+      const standing =
+        playerPos &&
+        Math.abs(playerPos.x - s.x) <= s.halfW + 0.2 &&
+        Math.abs(playerPos.z - s.z) <= s.halfD + 0.2 &&
+        Math.abs(playerPos.y - s.curY) < 0.46;
+
+      if (standing) {
+        s.standingTime += dt;
+        const frac = Math.min(1, s.standingTime / s.sinkDelay);
+        s.curY = s.baseY - frac * 0.52;
+        s.mat.emissiveIntensity = 0.2 + frac * 0.7;
+        s.mesh.position.set(s.x + Math.sin(elapsed * 44) * 0.045, s.curY - 0.22, s.z);
+        if (s.standingTime >= s.sinkDelay) {
+          s.sunk = true;
+          s.respawnTimer = 0;
+          s.mesh.visible = false;
+          this.soundFX?.playSinkSplash();
+        }
+      } else {
+        s.standingTime = Math.max(0, s.standingTime - dt * 1.5);
+        const frac = Math.min(1, s.standingTime / s.sinkDelay);
+        s.curY = s.baseY - frac * 0.52;
+        s.mat.emissiveIntensity = 0.2 + frac * 0.7;
+        s.mesh.position.set(s.x, s.curY - 0.22, s.z);
+      }
+    }
+
+    // FASE 9: Blocos que desabam das Ruínas Lunares
+    for (let i = 0; i < this.crumblingPlatforms.length; i++) {
+      const c = this.crumblingPlatforms[i];
+      if (c.state === 'idle') {
+        const standing =
+          playerPos &&
+          Math.abs(playerPos.x - c.x) <= c.halfW + 0.2 &&
+          Math.abs(playerPos.z - c.z) <= c.halfD + 0.2 &&
+          Math.abs(playerPos.y - c.baseY) < 0.46;
+        if (standing) {
+          c.state = 'shaking';
+          c.timer = 0;
+        }
+      } else if (c.state === 'shaking') {
+        c.timer += dt;
+        c.mesh.position.x = c.x + Math.sin(elapsed * 52) * 0.075;
+        c.mat.opacity = Math.max(0.35, 1 - (c.timer / 1.1) * 0.55);
+        if (c.timer >= 1.1) {
+          c.state = 'fallen';
+          c.timer = 0;
+          c.mesh.visible = false;
+          this.soundFX?.playCrumble();
+        }
+      } else if (c.state === 'fallen') {
+        c.timer += dt;
+        if (c.timer >= 2.4) {
+          c.state = 'idle';
+          c.timer = 0;
+          c.mesh.position.set(c.x, c.baseY - 0.25, c.z);
+          c.mat.opacity = 1;
+          c.mesh.visible = true;
+        }
+      }
+    }
+
+    // FASE 10: Cristais Aéreos rotacionando
+    for (let i = 0; i < this.airCrystals.length; i++) {
+      const ac = this.airCrystals[i];
+      ac.mesh.position.y = ac.y + Math.sin(elapsed * 2.8 + i * 1.1) * 0.22;
+      ac.orb.rotation.y += dt * (ac.activated ? 4.2 : 2.1);
+      ac.ring.rotation.z -= dt * (ac.activated ? 3.5 : 1.7);
     }
   }
 }

@@ -61,6 +61,9 @@
               <span id="hud-goal-text">OVOS: 0/4</span>
             </div>
             <div class="hud-utility-btns">
+              <button id="btn-camera" class="icon-btn hidden" type="button" aria-label="Centralizar câmera (C)" title="Centralizar Câmera (C)">
+                🎥
+              </button>
               <button id="btn-chapters" class="icon-btn" type="button" aria-label="Mapa e Fases" title="Mapa / Fases">
                 🗺️
               </button>
@@ -155,11 +158,11 @@
       <div id="overlay-screen" class="overlay-screen">
         <!-- Menu Inicial -->
         <div id="screen-menu" class="panel screen-panel">
-          <div class="badge-pill">🦕 LEVI &amp; 🦅 ENZO</div>
+          <div class="badge-pill">🦕 LEVI · 🦅 ENZO · 🧭 NOEMI</div>
           <h1 class="game-title">DINO TRAIL <span>3D</span></h1>
-          <div class="hero-subtitle-tag">A Aventura de Levi e Enzo</div>
+          <div class="hero-subtitle-tag">A Aventura de Levi, Enzo e Noemi</div>
           <p class="game-subtitle">
-            Ajude o corajoso <strong>Levi</strong> a libertar seu primo voador <strong>Enzo</strong> e juntos defenderem a <strong>Ilha de Massapê</strong>, no mundo jurássico do Ceará, contra o Rei T-Rex!
+            Junte-se a <strong>Levi</strong>, seu primo voador <strong>Enzo</strong> e sua prima exploradora <strong>Noemi</strong> da <strong>Ilha de Feiticeiro</strong> para defender o mundo jurássico do Ceará!
           </p>
           <div id="menu-hero-picker" class="hero-picker">
             <button id="pick-menu-levi" class="hero-pick-btn active" type="button">
@@ -172,14 +175,19 @@
               <strong>ENZO</strong>
               <small id="pick-menu-enzo-sub">Liberte na Fase 1</small>
             </button>
+            <button id="pick-menu-noemi" class="hero-pick-btn" type="button">
+              <span>🧭</span>
+              <strong>NOEMI</strong>
+              <small>Escalada &amp; Bússola</small>
+            </button>
           </div>
           <div class="menu-buttons">
             <button id="btn-play" class="primary-btn" type="button">▶ EXPLORAR MASSAPÊ</button>
-            <button id="btn-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS (1-6)</button>
+            <button id="btn-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS (1-10)</button>
           </div>
           <div class="controls-hint">
-            <span>📱 Celular: Joystick + PULAR/VOAR + CLAVA · 🦕⇄🦅 Trocar Primo</span>
-            <span>⌨️ PC: WASD / Setas · Espaço (Pular/Voar) · E (Clava) · Q (Trocar)</span>
+            <span>📱 Celular: Joystick + PULAR/VOAR + CLAVA · 🦕⇄🦅⇄🧭 Trocar Herói</span>
+            <span>⌨️ PC: WASD / Setas · Espaço (Pular/Voar) · E (Clava) · Q (Trocar) · C (Câmera)</span>
           </div>
         </div>
 
@@ -228,11 +236,15 @@
           <div id="story-hero-picker" class="hero-picker compact hidden">
             <button id="pick-story-levi" class="hero-pick-btn active" type="button">
               <span>🦕</span>
-              <strong>Jogar com Levi</strong>
+              <strong>Levi</strong>
             </button>
             <button id="pick-story-enzo" class="hero-pick-btn" type="button">
               <span>🦅</span>
-              <strong>Jogar com Enzo</strong>
+              <strong>Enzo</strong>
+            </button>
+            <button id="pick-story-noemi" class="hero-pick-btn" type="button">
+              <span>🧭</span>
+              <strong>Noemi</strong>
             </button>
           </div>
           <div class="menu-buttons">
@@ -278,10 +290,10 @@
           <div id="victory-badge" class="badge-pill gold">🏆 GUARDIÕES DE MASSAPÊ!</div>
           <h2 id="victory-title" class="panel-title">VITÓRIA DO LEVI!</h2>
           <p id="victory-desc" class="panel-desc">
-            O Rei T-Rex foi derrotado! Graças à coragem de Levi e Enzo, todos os tesouros foram salvos e a Ilha de Massapê, no mundo jurássico do Ceará, está em paz!
+            O Imperador Dino Supremo foi derrotado! Graças à coragem de Levi, Enzo e Noemi, todos os tesouros das 10 aventuras foram salvos e as Ilhas de Massapê e Feiticeiro estão em paz!
           </p>
           <div class="stat-box">
-            <span id="victory-score-label">PONTUAÇÃO FINAL DE LEVI &amp; ENZO</span>
+            <span id="victory-score-label">PONTUAÇÃO FINAL DO TRIO</span>
             <strong id="victory-score">0</strong>
           </div>
           <div class="menu-buttons">

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { LevelBuilder, LEVEL_CONFIGS } from './world/LevelBuilder.js';
-import { HubBuilder } from './world/HubBuilder.js';
+import { HubBuilder, HUB_SECRETS_TOTAL } from './world/HubBuilder.js';
 import { Player } from './entities/Player.js';
 import { BossTRex } from './entities/BossTRex.js';
 import { Obstacles } from './entities/Obstacles.js';
@@ -13,7 +13,6 @@ import { StoryMovie } from './ui/StoryMovie.js';
 import { SoundFX } from './audio/SoundFX.js';
 
 const STORAGE_KEY = 'dino_trail_3d_save_v1';
-const HUB_SECRETS_TOTAL = 5;
 
 const STATES = {
   MENU: 'MENU',
@@ -39,6 +38,7 @@ class DinoTrailGame {
     this.score = 0;
     this.collectedCount = 0;
     this.leversActivated = 0;
+    this.airCrystalsActivated = 0;
     this.portalHintCooldown = 0;
     this.hubPortalCooldown = 0;
     this.levelData = null;
@@ -62,6 +62,20 @@ class DinoTrailGame {
     this._camLookAt = new THREE.Vector3();
     this._camCurrentLook = new THREE.Vector3(0, 2, -12);
     this.barrierToastCooldown = 0;
+    this._compassTarget = { x: 0, y: 0, z: 0, dist: 0 };
+    this.compassTimer = 0;
+
+    // Câmera Inteligente da Ilha de Massapê (pré-alocada fora do loop para 60 FPS)
+    this._raycaster = new THREE.Raycaster();
+    this._rayOrigin = new THREE.Vector3();
+    this._rayDir = new THREE.Vector3();
+    this._idealCamPos = new THREE.Vector3();
+    this._rayHits = [];
+    this.hubCamYaw = 0;
+    this.hubCamTargetYaw = null;
+    this.hubCamZoom = 1.0;
+    this.hubSideWalkTimer = 0;
+    this.hubOccludedTimer = 0;
 
     this._initRendererAndScene();
     this._initModules();
@@ -93,7 +107,7 @@ class DinoTrailGame {
   }
 
   _initModules() {
-    this.levelBuilder = new LevelBuilder(this.scene);
+    this.levelBuilder = new LevelBuilder(this.scene, this.soundFX);
     this.hubBuilder = new HubBuilder(this.scene, {
       hemiLight: this.levelBuilder.hemiLight,
       dirLight: this.levelBuilder.dirLight,
@@ -109,6 +123,7 @@ class DinoTrailGame {
 
     this.hud = new HUD({
       onSwapHero: () => this._handleSwapHero(),
+      onCenterCamera: () => this._centerHubCamera(),
       onOpenChapters: () => {
         if (this.state === STATES.PLAYING || this.state === STATES.HUB_ISLAND) {
           this.soundFX.unlock();
@@ -137,6 +152,7 @@ class DinoTrailGame {
     this.controls = new TouchControls({
       onAnyInput: () => this.soundFX.unlock(),
       onSwapHero: () => this._handleSwapHero(),
+      onCenterCamera: () => this._centerHubCamera(),
       onJump: () => {
         if (this.state === STATES.PLAYING || this.state === STATES.HUB_ISLAND) {
           this.player.requestJump();
@@ -179,18 +195,28 @@ class DinoTrailGame {
     this.pickMenuLevi = document.getElementById('pick-menu-levi');
     this.pickMenuEnzo = document.getElementById('pick-menu-enzo');
     this.pickMenuEnzoSub = document.getElementById('pick-menu-enzo-sub');
+    this.pickMenuNoemi = document.getElementById('pick-menu-noemi');
     this.storyHeroPicker = document.getElementById('story-hero-picker');
     this.pickStoryLevi = document.getElementById('pick-story-levi');
     this.pickStoryEnzo = document.getElementById('pick-story-enzo');
+    this.pickStoryNoemi = document.getElementById('pick-story-noemi');
 
     this.pickMenuLevi.addEventListener('click', () => this._selectPreferredHero('levi'));
     this.pickMenuEnzo.addEventListener('click', () => {
       if (this._isEnzoUnlocked()) this._selectPreferredHero('enzo');
     });
+    if (this.pickMenuNoemi) {
+      this.pickMenuNoemi.addEventListener('click', () => this._selectPreferredHero('noemi'));
+    }
     this.pickStoryLevi.addEventListener('click', () => this._selectPreferredHero('levi'));
     this.pickStoryEnzo.addEventListener('click', () => {
-      if (this._isEnzoUnlocked()) this._selectPreferredHero('enzo');
+      const canEnzoInStory =
+        this._isEnzoUnlocked() && (!this.levelData?.config?.needsEnzoRescue || this.enzoFreedThisRun);
+      if (canEnzoInStory) this._selectPreferredHero('enzo');
     });
+    if (this.pickStoryNoemi) {
+      this.pickStoryNoemi.addEventListener('click', () => this._selectPreferredHero('noemi'));
+    }
 
     this.soundFX.onNarrationChange = (speaking) => {
       this._updateStoryVoiceUI(speaking);
@@ -290,7 +316,7 @@ class DinoTrailGame {
 
     document.getElementById('btn-victory-hub').addEventListener('click', () => {
       this.soundFX.unlock();
-      this.enterHub(6);
+      this.enterHub(this.levelData?.config?.id || 10);
     });
 
     document.getElementById('btn-victory-replay').addEventListener('click', () => {
@@ -333,9 +359,9 @@ class DinoTrailGame {
       unlockedLevel: 1,
       enzoRescued: false,
       preferredHero: 'levi',
-      highScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
-      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false },
-      bestCollectibles: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+      highScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false, 10: false },
+      bestCollectibles: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 },
       hubSecrets: {}
     };
     try {
@@ -350,10 +376,19 @@ class DinoTrailGame {
         }
       });
 
+      let unlockedLevel = Math.max(1, Math.min(LEVEL_CONFIGS.length, Number(parsed.unlockedLevel) || 1));
+      // Retrocompatibilidade: jogadores que zeraram a Fase 6 desbloqueiam automaticamente a Fase 7
+      if (completed[6] && unlockedLevel < 7) {
+        unlockedLevel = 7;
+      }
+
+      const rawHero = parsed.preferredHero;
+      const preferredHero = rawHero === 'enzo' || rawHero === 'noemi' ? rawHero : 'levi';
+
       return {
-        unlockedLevel: Math.max(1, Math.min(LEVEL_CONFIGS.length, Number(parsed.unlockedLevel) || 1)),
-        enzoRescued: Boolean(parsed.enzoRescued || Number(parsed.unlockedLevel) >= 2),
-        preferredHero: parsed.preferredHero === 'enzo' ? 'enzo' : 'levi',
+        unlockedLevel,
+        enzoRescued: Boolean(parsed.enzoRescued || unlockedLevel >= 2),
+        preferredHero,
         highScores: { ...fallback.highScores, ...(parsed.highScores || {}) },
         completed,
         bestCollectibles,
@@ -373,55 +408,78 @@ class DinoTrailGame {
   }
 
   _selectPreferredHero(heroId) {
-    this.preferredHero = heroId === 'enzo' ? 'enzo' : 'levi';
+    this.preferredHero = heroId === 'enzo' || heroId === 'noemi' ? heroId : 'levi';
     this.saveData.preferredHero = this.preferredHero;
     this._persistSave();
     this._syncHeroPickerUI();
-    if (this.state === STATES.STORY && !this.levelData?.config?.needsEnzoRescue) {
-      this.player.setActiveHero(this.preferredHero, false);
+    if (this.state === STATES.STORY) {
+      const enzoAvailable = !this.levelData?.config?.needsEnzoRescue && this._isEnzoUnlocked();
+      const targetHero =
+        this.preferredHero === 'enzo' && !enzoAvailable ? 'levi' : this.preferredHero;
+      this.player.setActiveHero(targetHero, false);
     }
   }
 
   _syncHeroPickerUI() {
     const unlocked = this._isEnzoUnlocked();
-    this.pickMenuLevi.classList.toggle('active', this.preferredHero === 'levi' || !unlocked);
-    this.pickMenuEnzo.classList.toggle('active', unlocked && this.preferredHero === 'enzo');
+    const effectiveMenuHero =
+      this.preferredHero === 'enzo' && !unlocked ? 'levi' : this.preferredHero;
+
+    this.pickMenuLevi.classList.toggle('active', effectiveMenuHero === 'levi');
+    this.pickMenuEnzo.classList.toggle('active', unlocked && effectiveMenuHero === 'enzo');
     this.pickMenuEnzo.classList.toggle('locked', !unlocked);
     this.pickMenuEnzo.disabled = !unlocked;
     this.pickMenuEnzoSub.textContent = unlocked ? 'Asas / Voo duplo' : 'Liberte na Fase 1';
+    if (this.pickMenuNoemi) {
+      this.pickMenuNoemi.classList.toggle('active', effectiveMenuHero === 'noemi');
+    }
 
     if (this.storyHeroPicker) {
-      const showStoryPicker = unlocked && !this.levelData?.config?.needsEnzoRescue;
-      this.storyHeroPicker.classList.toggle('hidden', !showStoryPicker);
-      this.pickStoryLevi.classList.toggle('active', this.preferredHero === 'levi');
-      this.pickStoryEnzo.classList.toggle('active', this.preferredHero === 'enzo');
+      const storyEnzoUnlocked =
+        unlocked && (!this.levelData?.config?.needsEnzoRescue || this.enzoFreedThisRun);
+      const effectiveStoryHero =
+        this.preferredHero === 'enzo' && !storyEnzoUnlocked ? 'levi' : this.preferredHero;
+
+      this.storyHeroPicker.classList.remove('hidden');
+      this.pickStoryLevi.classList.toggle('active', effectiveStoryHero === 'levi');
+      this.pickStoryEnzo.classList.toggle('active', storyEnzoUnlocked && effectiveStoryHero === 'enzo');
+      this.pickStoryEnzo.classList.toggle('locked', !storyEnzoUnlocked);
+      this.pickStoryEnzo.disabled = !storyEnzoUnlocked;
+      if (this.pickStoryNoemi) {
+        this.pickStoryNoemi.classList.toggle('active', effectiveStoryHero === 'noemi');
+      }
     }
   }
 
   _handleSwapHero() {
     if (this.state !== STATES.PLAYING && this.state !== STATES.HUB_ISLAND) return;
     const cfg = this.levelData?.config;
-    const canSwap =
+    const enzoAvailable =
       this.state === STATES.HUB_ISLAND
         ? this._isEnzoUnlocked()
         : cfg?.needsEnzoRescue
           ? this.enzoFreedThisRun
           : this._isEnzoUnlocked();
-    if (!canSwap) return;
 
+    this.player.setRoster({ levi: true, enzo: enzoAvailable, noemi: true });
     const newHero = this.player.swapHero();
     this.preferredHero = newHero;
     this.saveData.preferredHero = newHero;
     this._persistSave();
     this.hud.setHeroButton(true, newHero, true);
     this.controls.setJumpLabel(newHero === 'enzo' ? 'VOAR!' : 'PULAR');
-    this.soundFX.playCollect('crystal');
-    this.hud.showToast(
-      newHero === 'enzo'
-        ? '🦅 Jogando com ENZO! Toque PULAR no ar para voar!'
-        : '🦕 Jogando com LEVI! Ambos seguem juntos!',
-      1900
-    );
+
+    if (newHero === 'noemi') {
+      this.soundFX.playNoemiSwap();
+      this.hud.showToast('🧭 Jogando com NOEMI! Ágil na escalada e radar na ilha!', 2100);
+    } else if (newHero === 'enzo') {
+      this.soundFX.playCollect('crystal');
+      this.hud.showToast('🦅 Jogando com ENZO! Toque PULAR no ar para voar!', 1900);
+    } else {
+      this.soundFX.playCollect('crystal');
+      const trioLabel = enzoAvailable ? 'Os três primos seguem juntos!' : 'Levi & Prima Noemi seguem juntos!';
+      this.hud.showToast(`🦕 Jogando com LEVI! ${trioLabel}`, 1900);
+    }
   }
 
   _persistSave() {
@@ -548,7 +606,8 @@ class DinoTrailGame {
     const cfg = this.levelData.config;
 
     const startsWithEnzo = !cfg.needsEnzoRescue && this._isEnzoUnlocked();
-    const initialHero = startsWithEnzo ? this.preferredHero : 'levi';
+    const initialHero =
+      this.preferredHero === 'enzo' && !startsWithEnzo ? 'levi' : this.preferredHero;
     this.enzoFreedThisRun = !cfg.needsEnzoRescue;
 
     this.player.reset(initialHero, startsWithEnzo, this.levelData.spawnPos);
@@ -560,8 +619,10 @@ class DinoTrailGame {
 
     this.collectedCount = 0;
     this.leversActivated = 0;
+    this.airCrystalsActivated = 0;
     this.portalHintCooldown = 0;
     this.barrierToastCooldown = 0;
+    this.compassTimer = 0;
     this.windTimer = 0;
     this.windDir = 1;
     this.windForceX = 0;
@@ -595,7 +656,8 @@ class DinoTrailGame {
     }
 
     const enzoUnlocked = this._isEnzoUnlocked();
-    const initialHero = enzoUnlocked ? this.preferredHero : 'levi';
+    const initialHero =
+      this.preferredHero === 'enzo' && !enzoUnlocked ? 'levi' : this.preferredHero;
 
     this.player.reset(initialHero, enzoUnlocked, spawnPos);
     this.collectibles.buildForLevel(this.hubBuilder);
@@ -608,12 +670,18 @@ class DinoTrailGame {
     this.ambientDinoTimer = 8.0 + Math.random() * 5.0;
     this.hud.hideDinoDialogue();
 
+    this.hubCamYaw = 0;
+    this.hubCamTargetYaw = null;
+    this.hubCamZoom = 1.0;
+    this.hubSideWalkTimer = 0;
+    this.hubOccludedTimer = 0;
+
     const secretsFound = Object.keys(this.saveData.hubSecrets || {}).length;
     this.hud.setHubInfo(secretsFound, HUB_SECRETS_TOTAL);
     this.hud.updateHearts(this.player.hearts, this.player.maxHearts);
     this.hud.updateScore(this.score);
     this.hud.updateClubTimer(0);
-    this.hud.setHeroButton(true, this.player.activeHero, enzoUnlocked);
+    this.hud.setHeroButton(true, this.player.activeHero, true);
     this.hud.setMusicEnabled(this.soundFX.musicEnabled);
     this.hud.setMuted(this.soundFX.muted);
     this.controls.setClubEnabled(false);
@@ -623,8 +691,8 @@ class DinoTrailGame {
     this._setState(STATES.HUB_ISLAND);
 
     const welcomeMsg = enzoUnlocked
-      ? '🏝️ Explore Massapê com Levi & Enzo e entre nos portais!'
-      : '🏝️ Explore Massapê e entre no Portal 1 para libertar Enzo!';
+      ? '🏝️ Explore Massapê & Feiticeiro com Levi, Enzo e Noemi!'
+      : '🏝️ Explore Massapê & Feiticeiro com Levi & Noemi — liberte Enzo no Portal 1!';
     this.hud.showToast(welcomeMsg, 2600);
   }
 
@@ -635,7 +703,7 @@ class DinoTrailGame {
     this._loadLevelScene(levelIndex);
 
     const cfg = this.levelData.config;
-    const canSwap = cfg.needsEnzoRescue ? this.enzoFreedThisRun : this._isEnzoUnlocked();
+    const canSwap = true;
 
     this.hud.setLevelInfo(cfg);
     this.hud.updateHearts(this.player.hearts, this.player.maxHearts);
@@ -655,6 +723,14 @@ class DinoTrailGame {
       this.hud.setSpecialStatus('💧 PISE NOS CRISTAIS DE ÁGUA PARA APAGAR O FOGO!');
     } else if (cfg.layoutType === 'iceSlide') {
       this.hud.setSpecialStatus('⚡ FAIXAS TURBO E CLAVA NOS BLOCOS DE GELO!');
+    } else if (cfg.layoutType === 'crystalCavern') {
+      this.hud.setSpecialStatus('🔮 SIGA O RITMO DA MÚSICA NAS PONTES CIANO & ROXA!');
+    } else if (cfg.layoutType === 'riverRapids') {
+      this.hud.setSpecialStatus('🌊 CUIDADO COM A CORRENTEZA E TRONCOS QUE AFUNDAM!');
+    } else if (cfg.layoutType === 'lunarRuins') {
+      this.hud.setSpecialStatus('🌙 BAIXA GRAVIDADE LUNAR! CUIDADO COM BLOCOS FRÁGEIS!');
+    } else if (cfg.airCrystalsRequired > 0) {
+      this.hud.setSpecialStatus(`💎 ENZO ATIVA CRISTAIS (0/${cfg.airCrystalsRequired}) · LEVI QUEBRA ESCUDO!`, 'boss-mode');
     } else if (cfg.leversRequired > 0) {
       this.hud.setSpecialStatus(`⚙️ ALAVANCAS: 0/${cfg.leversRequired} · PULE AS ONDAS!`, 'boss-mode');
     } else {
@@ -669,6 +745,7 @@ class DinoTrailGame {
       this.storyMissionEl.textContent = cfg.story.mission;
       this._currentStorySpeechText = `Capítulo ${cfg.id}: ${cfg.story.title}. ${cfg.story.narrative} ${cfg.story.mission}`;
       this._updateStoryVoiceUI(false);
+      this._syncHeroPickerUI();
       this.storyMovie.start(cfg.id);
       this._setState(STATES.STORY);
       this.soundFX.speakStory(this._currentStorySpeechText);
@@ -694,30 +771,53 @@ class DinoTrailGame {
 
   beginGameplay() {
     const cfg = this.levelData.config;
-    if (!cfg.needsEnzoRescue && this._isEnzoUnlocked()) {
-      this.player.setActiveHero(this.preferredHero, false);
-      this.hud.setHeroButton(true, this.player.activeHero, true);
-      this.controls.setJumpLabel(this.player.activeHero === 'enzo' ? 'VOAR!' : 'PULAR');
-    }
+    const enzoAvailable = !cfg.needsEnzoRescue && this._isEnzoUnlocked();
+    const targetHero =
+      this.preferredHero === 'enzo' && !enzoAvailable ? 'levi' : this.preferredHero;
+    this.player.setRoster({ levi: true, enzo: enzoAvailable, noemi: true });
+    this.player.setActiveHero(targetHero, false);
+    this.hud.setHeroButton(true, this.player.activeHero, true);
+    this.controls.setJumpLabel(this.player.activeHero === 'enzo' ? 'VOAR!' : 'PULAR');
     this._snapCameraToPlayer(false);
     this._setState(STATES.PLAYING);
-    const activeName = this.player.activeHero === 'enzo' ? 'Enzo' : 'Levi';
+    const activeName =
+      this.player.activeHero === 'noemi'
+        ? 'Noemi'
+        : this.player.activeHero === 'enzo'
+          ? 'Enzo'
+          : 'Levi';
+    const heroIcon =
+      this.player.activeHero === 'noemi'
+        ? '🧭'
+        : this.player.activeHero === 'enzo'
+          ? '🦅'
+          : '🦕';
     const goalToast = cfg.needsEnzoRescue
-      ? '🦕 Vai, Levi! Liberte o primo Enzo e pegue os 4 Ovos!'
-      : cfg.leversRequired > 0
-        ? `🦕🦅 Juntos com ${activeName}! ${cfg.goalCount} ${cfg.goalLabel} e 3 alavancas!`
-        : `🦕🦅 Vai, ${activeName}! Colete ${cfg.goalCount} ${cfg.goalLabel} juntos!`;
+      ? `${heroIcon} Vai, ${activeName}! Libertem o primo Enzo e peguem os 4 Ovos!`
+      : cfg.airCrystalsRequired > 0
+        ? `👑 Batalha Final Celeste! ${cfg.goalCount} Coroas, 4 Cristais (Enzo) e Clava (Levi)!`
+        : cfg.leversRequired > 0
+          ? `🦕🦅🧭 Juntos com ${activeName}! ${cfg.goalCount} ${cfg.goalLabel} e 3 alavancas!`
+          : `🦕🦅🧭 Vai, ${activeName}! Colete ${cfg.goalCount} ${cfg.goalLabel} juntos!`;
     this.hud.showToast(goalToast, 2800);
+  }
+
+  _centerHubCamera() {
+    if (this.state !== STATES.HUB_ISLAND) return;
+    this.hubCamTargetYaw = this.player.facingYaw - Math.PI;
+    this.hubSideWalkTimer = 0;
+    this.hubOccludedTimer = 0;
+    this.soundFX.playCameraSnap();
   }
 
   _snapCameraToPlayer(isHub = false) {
     this.camera.position.set(
-      this.player.position.x * (isHub ? 0.88 : 1),
+      this.player.position.x * (isHub ? 1 : 1),
       this.player.position.y + (isHub ? 7.4 : 6.8),
       this.player.position.z + (isHub ? 11.2 : 10.6)
     );
     this._camCurrentLook.set(
-      this.player.position.x * (isHub ? 0.88 : 1),
+      this.player.position.x * (isHub ? 1 : 1),
       this.player.position.y + (isHub ? 1.8 : 2.2),
       this.player.position.z - (isHub ? 4.2 : 5.0)
     );
@@ -746,16 +846,64 @@ class DinoTrailGame {
     const pz = this.player.position.z;
 
     if (this.state === STATES.HUB_ISLAND) {
-      this._camTargetPos.set(px * 0.88, py + 7.4, pz + 11.2);
-      this._camLookAt.set(px * 0.88, py + 1.8, pz - 4.2);
-      const smooth = 1 - Math.exp(-7.5 * dt);
+      if (this.hubCamTargetYaw !== null) {
+        let diff = this.hubCamTargetYaw - this.hubCamYaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.hubCamYaw += diff * Math.min(1, dt * 8.5);
+        if (Math.abs(diff) < 0.02) {
+          this.hubCamYaw = this.hubCamTargetYaw;
+          this.hubCamTargetYaw = null;
+        }
+      } else if (this.hubOccludedTimer > 1.2 || this.hubSideWalkTimer > 1.2) {
+        const desiredYaw = this.player.facingYaw - Math.PI;
+        let diff = desiredYaw - this.hubCamYaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.hubCamYaw += diff * Math.min(1, dt * 2.2);
+      }
+
+      const sinY = Math.sin(this.hubCamYaw);
+      const cosY = Math.cos(this.hubCamYaw);
+      this._rayOrigin.set(px, py + 1.35, pz);
+      this._idealCamPos.set(px + sinY * 11.2, py + 7.4, pz + cosY * 11.2);
+
+      this._rayDir.subVectors(this._idealCamPos, this._rayOrigin);
+      const maxDist = Math.max(0.01, this._rayDir.length());
+      this._rayDir.multiplyScalar(1 / maxDist);
+
+      this._raycaster.set(this._rayOrigin, this._rayDir);
+      this._raycaster.near = 0.4;
+      this._raycaster.far = maxDist;
+      this._rayHits.length = 0;
+      if (this.hubBuilder.occluderMeshes && this.hubBuilder.occluderMeshes.length > 0) {
+        this._raycaster.intersectObjects(this.hubBuilder.occluderMeshes, false, this._rayHits);
+      }
+
+      const isOccluded = this._rayHits.length > 0 && this._rayHits[0].distance < maxDist - 0.55;
+      let targetZoom = 1.0;
+      if (isOccluded) {
+        targetZoom = THREE.MathUtils.clamp((this._rayHits[0].distance - 0.55) / maxDist, 0.34, 1.0);
+        this.hubOccludedTimer += dt;
+      } else {
+        this.hubOccludedTimer = 0;
+      }
+      this.hubCamZoom = THREE.MathUtils.lerp(this.hubCamZoom, targetZoom, 1 - Math.exp(-8.5 * dt));
+
+      this._camTargetPos.copy(this._rayOrigin).addScaledVector(this._rayDir, maxDist * this.hubCamZoom);
+      this._camLookAt.set(px - sinY * 4.0, py + 1.8, pz - cosY * 4.0);
+      const smooth = 1 - Math.exp(-8.2 * dt);
       this.camera.position.lerp(this._camTargetPos, smooth);
       this._camCurrentLook.lerp(this._camLookAt, smooth * 1.15);
     } else {
       const layout = this.levelData?.config?.layoutType;
       const arena = this.levelData?.arenaConfig;
 
-      if (layout === 'bossArena' && arena && pz <= arena.entryEndZ + 2.0) {
+      if (
+        (layout === 'bossArena' || (layout === 'skyFortress' && py >= (arena?.y ?? 99) - 2.2)) &&
+        arena &&
+        pz <= arena.entryEndZ + 2.0
+      ) {
         const dx = px - arena.cx;
         const dz = pz - arena.cz;
         const dist = Math.hypot(dx, dz);
@@ -838,7 +986,7 @@ class DinoTrailGame {
         this.player.position.z,
         0x4ef2ff
       );
-      this.hud.showToast('🛡️ O ESCUDO PROTEGEU LEVI E ENZO!', 1400);
+      this.hud.showToast('🛡️ O ESCUDO PROTEGEU OS AMIGOS!', 1400);
       return;
     }
 
@@ -856,16 +1004,17 @@ class DinoTrailGame {
   }
 
   _applyDynamicHeroTexts() {
-    const isEnzo = this.player.activeHero === 'enzo';
-    const heroUpper = isEnzo ? 'ENZO' : 'LEVI';
-    const heroTitle = isEnzo ? 'Enzo' : 'Levi';
-    const heroIcon = isEnzo ? '🦅' : '🦕';
+    const hero = this.player.activeHero;
+    const heroUpper = hero === 'noemi' ? 'NOEMI' : hero === 'enzo' ? 'ENZO' : 'LEVI';
+    const heroTitle = hero === 'noemi' ? 'Noemi' : hero === 'enzo' ? 'Enzo' : 'Levi';
+    const heroIcon = hero === 'noemi' ? '🧭' : hero === 'enzo' ? '🦅' : '🦕';
+    const heroPossessive = hero === 'noemi' ? 'DA NOEMI' : `DE ${heroUpper}`;
 
     if (this.completeTitleEl) {
       this.completeTitleEl.textContent = `MANDOU BEM, ${heroUpper}!`;
     }
     if (this.completeScoreLabelEl) {
-      this.completeScoreLabelEl.textContent = `PONTUAÇÃO DE ${heroUpper}`;
+      this.completeScoreLabelEl.textContent = `PONTUAÇÃO ${heroPossessive}`;
     }
     if (this.gameoverBadgeEl) {
       this.gameoverBadgeEl.textContent = `${heroIcon} NÃO DESISTA, ${heroUpper}!`;
@@ -874,13 +1023,13 @@ class DinoTrailGame {
       this.gameoverDescEl.textContent = `A Ilha de Massapê precisa de você, ${heroTitle}! Levante e tente de novo!`;
     }
     if (this.victoryBadgeEl) {
-      this.victoryBadgeEl.textContent = '🏆 GUARDIÕES DE MASSAPÊ!';
+      this.victoryBadgeEl.textContent = '🏆 GUARDIÕES DE MASSAPÊ & FEITICEIRO!';
     }
     if (this.victoryTitleEl) {
-      this.victoryTitleEl.textContent = `VITÓRIA DE ${heroUpper}!`;
+      this.victoryTitleEl.textContent = `VITÓRIA ${heroPossessive}!`;
     }
     if (this.victoryScoreLabelEl) {
-      this.victoryScoreLabelEl.textContent = `PONTUAÇÃO FINAL DE ${heroUpper}`;
+      this.victoryScoreLabelEl.textContent = `PONTUAÇÃO FINAL ${heroPossessive}`;
     }
   }
 
@@ -896,6 +1045,8 @@ class DinoTrailGame {
     return (
       this.collectedCount >= cfg.goalCount &&
       this.leversActivated >= cfg.leversRequired &&
+      (!cfg.airCrystalsRequired || this.airCrystalsActivated >= cfg.airCrystalsRequired) &&
+      (!this.boss.imperialMode || !this.boss.skyShieldActive) &&
       (!cfg.needsEnzoRescue || this.enzoFreedThisRun)
     );
   }
@@ -985,6 +1136,7 @@ class DinoTrailGame {
         this.saveData.enzoRescued = true;
         this._persistSave();
 
+        this.player.setRoster({ levi: true, enzo: true, noemi: true });
         this.player.setCompanionEnabled(true);
         this.collectibles._spawnBurst(cage.x, cage.y + 1.0, cage.z, 0x38ecff);
         this.hud.setHeroButton(true, this.player.activeHero, true);
@@ -1052,6 +1204,84 @@ class DinoTrailGame {
     }
   }
 
+  _updateSkyFortressBattle(cfg) {
+    if (!cfg.airCrystalsRequired || cfg.airCrystalsRequired <= 0) return;
+
+    const px = this.player.position.x;
+    const py = this.player.position.y;
+    const pz = this.player.position.z;
+
+    const crystals = this.levelBuilder.airCrystals;
+    for (let i = 0; i < crystals.length; i++) {
+      const ac = crystals[i];
+      if (ac.activated) continue;
+      const dist = Math.hypot(px - ac.x, py + 0.8 - ac.y, pz - ac.z);
+      if (dist < 1.95) {
+        if (this.player.activeHero !== 'enzo') {
+          if (this.barrierToastCooldown <= 0) {
+            this.hud.showToast('🦅 Troque para ENZO (⇄) para ativar os Cristais Aéreos!', 1800);
+            this.barrierToastCooldown = 1.5;
+          }
+          continue;
+        }
+        ac.activated = true;
+        ac.orbMat.color.setHex(0x6effa6);
+        ac.orbMat.emissive.setHex(0x1cb85c);
+        ac.ringMat.color.setHex(0x6effa6);
+        this.airCrystalsActivated++;
+        this.score += 180;
+        this.hud.updateScore(this.score);
+        this.soundFX.playAirCrystal();
+        this.collectibles._spawnBurst(ac.x, ac.y, ac.z, 0x6effa6);
+        this._triggerCameraShake(0.24, 0.2);
+
+        if (this.airCrystalsActivated >= cfg.airCrystalsRequired) {
+          this.boss.setSkyShieldVulnerable(true);
+          this.hud.showToast(
+            '🦴 4 CRISTAIS ATIVOS! Troque para LEVI, pegue a Clava e quebre o escudo!',
+            3000
+          );
+        } else {
+          this.hud.showToast(
+            `💎 CRISTAL AÉREO ${this.airCrystalsActivated}/${cfg.airCrystalsRequired} ATIVO! +180`,
+            1800
+          );
+        }
+      }
+    }
+
+    if (this.boss.imperialMode && this.boss.skyShieldActive) {
+      const bx = this.levelData.bossPos.x;
+      const by = this.levelData.bossPos.y;
+      const bz = this.levelData.bossPos.z;
+      const bossDist = Math.hypot(px - bx, pz - bz);
+      if (bossDist < 3.85 && Math.abs(py - by) < 2.3) {
+        if (this.airCrystalsActivated < cfg.airCrystalsRequired) {
+          if (this.barrierToastCooldown <= 0) {
+            const rem = cfg.airCrystalsRequired - this.airCrystalsActivated;
+            this.hud.showToast(`🦅 Voe com ENZO e ative os ${rem} Cristais Aéreos primeiro!`, 1800);
+            this.barrierToastCooldown = 1.6;
+          }
+        } else if (this.player.activeHero !== 'levi' || !this.player.isClubActive()) {
+          if (this.barrierToastCooldown <= 0) {
+            this.hud.showToast('🦕 Pegue a Clava de Osso com LEVI (⇄) para quebrar o escudo!', 1900);
+            this.barrierToastCooldown = 1.6;
+          }
+        } else {
+          this.boss.breakSkyShield();
+          this.obstacles.clearActiveAttacks();
+          this.soundFX.playSkyShieldBreak();
+          this.score += 600;
+          this.hud.updateScore(this.score);
+          this._triggerCameraShake(0.55, 0.55);
+          this.collectibles._spawnBurst(bx, by + 1.5, bz, 0xffe04a);
+          this.hud.showToast('💥 ESCUDO IMPERIAL DESTRUÍDO! IMPERADOR DERROTADO! +600', 3200);
+          this._tryOpenPortal();
+        }
+      }
+    }
+  }
+
   _updatePlaying(dt, elapsed) {
     if (this.portalHintCooldown > 0) {
       this.portalHintCooldown = Math.max(0, this.portalHintCooldown - dt);
@@ -1069,7 +1299,10 @@ class DinoTrailGame {
     this.controls.getMoveVector(this._moveVec);
     let fx = 0;
     let fz = -1;
-    if (cfg.layoutType === 'bossArena') {
+    if (
+      cfg.layoutType === 'bossArena' ||
+      (cfg.layoutType === 'skyFortress' && this.player.position.z <= -26.0)
+    ) {
       const dx = this._camCurrentLook.x - this.camera.position.x;
       const dz = this._camCurrentLook.z - this.camera.position.z;
       const len = Math.hypot(dx, dz);
@@ -1120,7 +1353,9 @@ class DinoTrailGame {
             this.barrierToastCooldown = 1.6;
           }
         }
-      }
+      },
+      this.dinoNPCs.getColliders(),
+      this.controls.isJumpHeld()
     );
 
     if (fellIntoHazard) {
@@ -1180,9 +1415,10 @@ class DinoTrailGame {
 
     if (this.state !== STATES.PLAYING) return;
 
-    // 5. Resgate do primo Enzo (Fase 1), Alavancas (Fase 6) e Dinossauros Aliados
+    // 5. Resgate do primo Enzo (Fase 1), Alavancas (Fase 6), Fortaleza Celeste (Fase 10) e Dinossauros Aliados
     this._updateEnzoRescue(cfg);
     this._updateLevers(cfg);
+    this._updateSkyFortressBattle(cfg);
 
     this.dinoNPCs.update(dt, elapsed, this.player.position, (talk) => {
       this.soundFX.playDinoCall(talk.species);
@@ -1219,11 +1455,11 @@ class DinoTrailGame {
         );
 
         const soundType =
-          collectibleType === 'amber'
+          collectibleType === 'amber' || collectibleType === 'pearlEgg'
             ? 'amber'
-            : collectibleType === 'fireEgg'
+            : collectibleType === 'fireEgg' || collectibleType === 'skyCrown'
               ? 'fire'
-              : collectibleType === 'blueCrystal'
+              : collectibleType === 'blueCrystal' || collectibleType === 'luminousCrystal'
                 ? 'crystal'
                 : collectibleType === 'iceEgg'
                   ? 'ice'
@@ -1238,6 +1474,8 @@ class DinoTrailGame {
               `✅ Ovos completos! Ative as ${cfg.leversRequired - this.leversActivated} alavancas no topo!`,
               2400
             );
+          } else if (cfg.airCrystalsRequired > 0 && (this.airCrystalsActivated < cfg.airCrystalsRequired || this.boss.skyShieldActive)) {
+            this.hud.showToast('💎 Coroas completas! Ative os 4 Cristais e quebre o escudo do Imperador!', 2600);
           } else {
             this._tryOpenPortal();
           }
@@ -1269,14 +1507,19 @@ class DinoTrailGame {
       } else if (this.portalHintCooldown <= 0) {
         const remEggs = Math.max(0, cfg.goalCount - this.collectedCount);
         const remLevers = Math.max(0, cfg.leversRequired - this.leversActivated);
+        const remCrystals = Math.max(0, (cfg.airCrystalsRequired || 0) - this.airCrystalsActivated);
         const needEnzo = cfg.needsEnzoRescue && !this.enzoFreedThisRun;
         const msg = needEnzo
           ? '🔒 Liberte o primo Enzo na jaula primeiro!'
-          : remLevers > 0 && remEggs > 0
-            ? `🔒 Faltam ${remEggs} ${cfg.goalLabel} e ${remLevers} alavancas!`
-            : remLevers > 0
-              ? `🔒 Ative as ${remLevers} alavancas para derrotar o T-Rex!`
-              : `🔒 Faltam ${remEggs} ${cfg.goalLabel} para abrir o portal!`;
+          : remCrystals > 0
+            ? `🔒 Faltam ${remCrystals} Cristais Aéreos (Enzo) e ${remEggs} ${cfg.goalLabel}!`
+            : this.boss.imperialMode && this.boss.skyShieldActive
+              ? '🔒 Use a Clava com Levi para quebrar o escudo do Imperador!'
+              : remLevers > 0 && remEggs > 0
+                ? `🔒 Faltam ${remEggs} ${cfg.goalLabel} e ${remLevers} alavancas!`
+                : remLevers > 0
+                  ? `🔒 Ative as ${remLevers} alavancas para derrotar o T-Rex!`
+                  : `🔒 Faltam ${remEggs} ${cfg.goalLabel} para abrir o portal!`;
         this.hud.showToast(msg, 1800);
         this.portalHintCooldown = 1.6;
       }
@@ -1292,8 +1535,20 @@ class DinoTrailGame {
     }
 
     this.controls.getMoveVector(this._moveVec);
-    this._worldMoveVec.x = this._moveVec.x;
-    this._worldMoveVec.z = this._moveVec.z;
+    if (this._moveVec.z > 0.35 || Math.abs(this._moveVec.x) > 0.65) {
+      this.hubSideWalkTimer += dt;
+    } else {
+      this.hubSideWalkTimer = Math.max(0, this.hubSideWalkTimer - dt * 2.5);
+    }
+
+    const hubFx = -Math.sin(this.hubCamYaw);
+    const hubFz = -Math.cos(this.hubCamYaw);
+    const hubRx = -hubFz;
+    const hubRz = hubFx;
+    const hubRight = this._moveVec.x;
+    const hubFwd = -this._moveVec.z;
+    this._worldMoveVec.x = hubRx * hubRight + hubFx * hubFwd;
+    this._worldMoveVec.z = hubRz * hubRight + hubFz * hubFwd;
 
     const { fellIntoHazard } = this.player.update(
       dt,
@@ -1301,10 +1556,40 @@ class DinoTrailGame {
       this.hubBuilder,
       null,
       0,
-      null
+      null,
+      this.dinoNPCs.getColliders(),
+      this.controls.isJumpHeld()
     );
     if (fellIntoHazard) {
       this.player.respawnAtSafeSpot(this.hubData?.spawnPos);
+    }
+
+    this.hubBuilder.checkSignInteractions(this.player.position, dt, elapsed, (sp) => {
+      this.hud.showDinoDialogue(
+        { icon: sp.icon, name: sp.speaker, message: sp.message },
+        5800
+      );
+      this.soundFX.speakStory(sp.speechText);
+    });
+
+    if (this.player.activeHero === 'noemi') {
+      this.compassTimer -= dt;
+      if (this.compassTimer <= 0) {
+        this.compassTimer = 1.35;
+        if (this.collectibles.getNearestActiveSecret(this.player.position, 28, this._compassTarget)) {
+          this.collectibles.spawnCompassPulse(
+            this.player.position.x,
+            this.player.position.y,
+            this.player.position.z,
+            this._compassTarget.x,
+            this._compassTarget.y,
+            this._compassTarget.z
+          );
+          this.soundFX.playCompassPulse();
+        }
+      }
+    } else {
+      this.compassTimer = 0.2;
     }
 
     this.dinoNPCs.update(dt, elapsed, this.player.position, (talk) => {
@@ -1332,8 +1617,8 @@ class DinoTrailGame {
         const foundCount = Object.keys(this.saveData.hubSecrets || {}).length;
         this.hud.updateScore(this.score);
         this.hud.setHubInfo(foundCount, HUB_SECRETS_TOTAL);
-        this.soundFX.playCollect(collectibleType === 'blueCrystal' ? 'crystal' : 'egg');
-        this.hud.showToast(`✨ SEGREDO DA ILHA ENCONTRADO! (${foundCount}/${HUB_SECRETS_TOTAL}) +200`, 2400);
+        this.soundFX.playHubSecret();
+        this.hud.showToast(`🥚 SEGREDO DA ILHA ENCONTRADO! (${foundCount}/${HUB_SECRETS_TOTAL}) +200`, 2400);
       },
       () => {
         this.player.activateClub(10.0);
@@ -1349,7 +1634,8 @@ class DinoTrailGame {
       this.player.position,
       this.player.facingYaw,
       this.hubBuilder.portals,
-      elapsed
+      elapsed,
+      this.hubCamYaw
     );
 
     // Detecção dos 6 Portais da Ilha de Massapê
@@ -1466,6 +1752,17 @@ class DinoTrailGame {
         this.hud.setSpecialStatus('🍄 PULE NOS COGUMELOS E LIBERTE O ENZO!', 'boss-mode');
       } else if (cfg.needsEnzoRescue && this.enzoFreedThisRun) {
         this.hud.setSpecialStatus('🦅 ENZO LIBERTADO! JUNTOS ATÉ O PORTAL!', 'boss-defeated');
+      } else if (cfg.airCrystalsRequired > 0) {
+        if (!this.boss.skyShieldActive) {
+          this.hud.setSpecialStatus('🏆 IMPERADOR DINO DERROTADO! ENTRE NO PORTAL!', 'boss-defeated');
+        } else if (this.airCrystalsActivated >= cfg.airCrystalsRequired) {
+          this.hud.setSpecialStatus('🦴 ESCUDO EXPOSTO! LEVI USA A CLAVA NO IMPERADOR!', 'boss-mode');
+        } else {
+          this.hud.setSpecialStatus(
+            `💎 CRISTAIS AÉREOS (ENZO): ${this.airCrystalsActivated}/${cfg.airCrystalsRequired} · CLAVA: LEVI`,
+            'boss-mode'
+          );
+        }
       } else if (cfg.leversRequired > 0) {
         if (this.leversActivated >= cfg.leversRequired) {
           this.hud.setSpecialStatus('🏆 REI T-REX DERROTADO!', 'boss-defeated');
@@ -1481,6 +1778,12 @@ class DinoTrailGame {
         this.hud.setSpecialStatus('💧 PISE NOS CRISTAIS DE ÁGUA PARA APAGAR O FOGO!');
       } else if (cfg.layoutType === 'iceSlide') {
         this.hud.setSpecialStatus('⚡ FAIXAS TURBO E CLAVA NOS BLOCOS DE GELO!');
+      } else if (cfg.layoutType === 'crystalCavern') {
+        this.hud.setSpecialStatus('🔮 PONTES NO RITMO DA MÚSICA! OLHE O BRILHO!');
+      } else if (cfg.layoutType === 'riverRapids') {
+        this.hud.setSpecialStatus('🌊 VENCENDO A CORRENTEZA! PULE RÁPIDO NOS TRONCOS!');
+      } else if (cfg.layoutType === 'lunarRuins') {
+        this.hud.setSpecialStatus('🌙 GRAVIDADE LUNAR! CUIDADO COM BLOCOS QUE DESABAM!');
       } else {
         this.hud.setSpecialStatus('');
       }
@@ -1490,9 +1793,7 @@ class DinoTrailGame {
     this.hud.updateClubTimer(clubTime, Math.max(this.player.clubMaxDuration, clubTime));
     this.controls.setClubEnabled(clubTime > 0);
     if (this.player.activeHero === 'enzo') {
-      this.controls.setJumpLabel(
-        !this.player.onGround && this.player.airFlapsLeft > 0 ? 'VOAR!' : 'PULAR'
-      );
+      this.controls.setJumpLabel('VOAR!');
     } else {
       this.controls.setJumpLabel('PULAR');
     }

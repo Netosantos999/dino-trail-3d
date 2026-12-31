@@ -3,10 +3,11 @@
  * e suporte completo a teclado (WASD/Setas, Espaço, E) para testes no PC.
  */
 export class TouchControls {
-  constructor({ onJump, onClub, onSwapHero, onAnyInput }) {
+  constructor({ onJump, onClub, onSwapHero, onCenterCamera, onAnyInput }) {
     this.onJump = onJump;
     this.onClub = onClub;
     this.onSwapHero = onSwapHero;
+    this.onCenterCamera = onCenterCamera;
     this.onAnyInput = onAnyInput;
 
     this.container = document.getElementById('touch-controls');
@@ -24,6 +25,7 @@ export class TouchControls {
     this.maxRadius = 42;
 
     this.keys = new Set();
+    this.jumpHeld = false;
     this.enabled = false;
 
     this._bindTouchEvents();
@@ -87,10 +89,14 @@ export class TouchControls {
         // Ignora se navegador não suportar capture no botão
       }
       this.btnJump.classList.add('pressed');
+      this.jumpHeld = true;
       this.onJump?.();
     });
 
-    const releaseJump = () => this.btnJump.classList.remove('pressed');
+    const releaseJump = () => {
+      this.btnJump.classList.remove('pressed');
+      this.jumpHeld = false;
+    };
     this.btnJump.addEventListener('pointerup', releaseJump);
     this.btnJump.addEventListener('pointercancel', releaseJump);
 
@@ -130,6 +136,8 @@ export class TouchControls {
           this.onClub?.();
         } else if (e.code === 'KeyQ') {
           this.onSwapHero?.();
+        } else if (e.code === 'KeyC') {
+          this.onCenterCamera?.();
         }
       }
       this.keys.add(e.code);
@@ -178,10 +186,15 @@ export class TouchControls {
     }
   }
 
+  isJumpHeld() {
+    return this.jumpHeld || this.keys.has('Space');
+  }
+
   reset() {
     this.joyPointerId = null;
     this.joyX = 0;
     this.joyY = 0;
+    this.jumpHeld = false;
     this.keys.clear();
     this.joystickZone.classList.remove('active');
     this.joystickKnob.style.transform = 'translate3d(0, 0, 0)';
