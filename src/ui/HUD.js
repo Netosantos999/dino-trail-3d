@@ -1,9 +1,11 @@
+import { HubMinimap } from './HubMinimap.js';
+
 /**
  * Interface superior limpa (HUD) com placa de osso para corações,
- * botão de trocar entre Levi e Enzo, pontuação, meta e botões de música/som.
+ * botão de trocar entre Levi e Enzo, minimapa do Hub, pontuação, meta e botões rápidos.
  */
 export class HUD {
-  constructor({ onToggleMusic, onToggleMute, onPause, onSwapHero }) {
+  constructor({ onToggleMusic, onToggleMute, onPause, onSwapHero, onOpenChapters }) {
     this.root = document.getElementById('hud');
     this.jungleFrame = document.getElementById('jungle-frame');
     this.heartsEl = document.getElementById('hud-hearts');
@@ -17,6 +19,7 @@ export class HUD {
     this.clubFillEl = document.getElementById('hud-club-fill');
     this.clubTimeEl = document.getElementById('hud-club-time');
     this.specialBadgeEl = document.getElementById('hud-special-badge');
+    this.portalPromptEl = document.getElementById('hud-portal-prompt');
     this.dialogueEl = document.getElementById('hud-dino-dialogue');
     this.dialogueIconEl = document.getElementById('dino-dialogue-icon');
     this.dialogueSpeakerEl = document.getElementById('dino-dialogue-speaker');
@@ -24,9 +27,12 @@ export class HUD {
     this.toastEl = document.getElementById('hud-toast');
 
     this.btnHero = document.getElementById('btn-hero');
+    this.btnChapters = document.getElementById('btn-chapters');
     this.btnMusic = document.getElementById('btn-music');
     this.btnMute = document.getElementById('btn-mute');
     this.btnPause = document.getElementById('btn-pause');
+
+    this.minimap = new HubMinimap();
 
     this.toastTimeout = null;
     this.dialogueTimeout = null;
@@ -37,6 +43,13 @@ export class HUD {
       e.stopPropagation();
       onSwapHero?.();
     });
+
+    if (this.btnChapters) {
+      this.btnChapters.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onOpenChapters?.();
+      });
+    }
 
     this.btnMusic.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -59,12 +72,59 @@ export class HUD {
     if (this.jungleFrame) {
       this.jungleFrame.classList.toggle('hidden', !visible);
     }
+    if (!visible) {
+      this.minimap.setVisible(false);
+      this.setPortalPrompt('');
+    }
   }
 
-  setHeroButton(visible, activeHero = 'levi') {
+  setMode(mode) {
+    const isHub = mode === 'hub';
+    this.root.classList.toggle('hub-mode', isHub);
+    this.minimap.setVisible(isHub);
+    if (this.btnPause) {
+      this.btnPause.textContent = isHub ? '🏠' : '🏝️';
+      this.btnPause.title = isHub ? 'Voltar ao Menu Inicial' : 'Voltar à Ilha de Massapê';
+      this.btnPause.setAttribute('aria-label', this.btnPause.title);
+    }
+    if (!isHub) {
+      this.setPortalPrompt('');
+    }
+  }
+
+  setHubInfo(secretsFound, secretsTotal) {
+    this.levelNameEl.textContent = 'ILHA DE MASSAPÊ';
+    this.updateGoal(secretsFound, secretsTotal, 'SEGREDOS', '✨', secretsFound >= secretsTotal);
+    this.setSpecialStatus('');
+  }
+
+  updateMinimap(playerPos, facingYaw, portals, elapsed) {
+    this.minimap.render(playerPos, facingYaw, portals, elapsed);
+  }
+
+  setPortalPrompt(text, variant = '') {
+    if (!this.portalPromptEl) return;
+    if (!text) {
+      this.portalPromptEl.classList.add('hidden');
+      this.portalPromptEl.className = 'hud-portal-prompt hidden';
+      return;
+    }
+    this.portalPromptEl.textContent = text;
+    this.portalPromptEl.className = `hud-portal-prompt${variant ? ` ${variant}` : ''}`;
+  }
+
+  setHeroButton(visible, activeHero = 'levi', canSwap = true) {
     this.btnHero.classList.toggle('hidden', !visible);
     this.btnHero.classList.toggle('enzo-active', activeHero === 'enzo');
-    this.btnHero.textContent = activeHero === 'enzo' ? '🦅 ENZO ⇄' : '🦕 LEVI ⇄';
+    this.btnHero.classList.toggle('no-swap', !canSwap);
+    this.btnHero.disabled = !canSwap;
+    if (!canSwap) {
+      this.btnHero.textContent = activeHero === 'enzo' ? '🦅 ENZO' : '🦕 LEVI';
+      this.btnHero.title = 'Herói ativo';
+    } else {
+      this.btnHero.textContent = activeHero === 'enzo' ? '🦅 ENZO ⇄' : '🦕 LEVI ⇄';
+      this.btnHero.title = 'Trocar Herói (Q)';
+    }
   }
 
   setMuted(muted) {

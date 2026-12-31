@@ -81,6 +81,11 @@ export class TouchControls {
       if (!this.enabled) return;
       e.preventDefault();
       this.onAnyInput?.();
+      try {
+        this.btnJump.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignora se navegador não suportar capture no botão
+      }
       this.btnJump.classList.add('pressed');
       this.onJump?.();
     });
@@ -88,13 +93,17 @@ export class TouchControls {
     const releaseJump = () => this.btnJump.classList.remove('pressed');
     this.btnJump.addEventListener('pointerup', releaseJump);
     this.btnJump.addEventListener('pointercancel', releaseJump);
-    this.btnJump.addEventListener('pointerleave', releaseJump);
 
     // Botão CLAVA
     this.btnClub.addEventListener('pointerdown', (e) => {
       if (!this.enabled) return;
       e.preventDefault();
       this.onAnyInput?.();
+      try {
+        this.btnClub.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignora se navegador não suportar capture no botão
+      }
       this.btnClub.classList.add('pressed');
       this.onClub?.();
     });
@@ -102,7 +111,6 @@ export class TouchControls {
     const releaseClub = () => this.btnClub.classList.remove('pressed');
     this.btnClub.addEventListener('pointerup', releaseClub);
     this.btnClub.addEventListener('pointercancel', releaseClub);
-    this.btnClub.addEventListener('pointerleave', releaseClub);
   }
 
   _bindKeyboardEvents() {

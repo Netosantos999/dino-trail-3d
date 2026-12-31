@@ -88,13 +88,15 @@ export class Collectibles {
     const clubSpecs = levelBuilder.clubAnchors || [];
 
     goalSpecs.forEach((spec) => {
-      const { holder, burstColor } = this._createGoalMesh(cfg.collectibleType);
+      const itemType = spec.type || cfg.collectibleType;
+      const { holder, burstColor } = this._createGoalMesh(itemType);
       holder.position.set(spec.x, spec.y, spec.z);
       this.group.add(holder);
 
       this.items.push({
         kind: 'goal',
-        collectibleType: cfg.collectibleType,
+        secretId: spec.id || null,
+        collectibleType: itemType,
         burstColor,
         mesh: holder,
         baseY: spec.y,
@@ -421,7 +423,7 @@ export class Collectibles {
         if (item.kind === 'club') {
           onCollectClub?.();
         } else {
-          onCollectGoal?.(item.collectibleType);
+          onCollectGoal?.(item.collectibleType, item.secretId);
         }
       }
     }

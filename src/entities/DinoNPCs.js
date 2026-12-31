@@ -50,6 +50,7 @@ export class DinoNPCs {
         this.group.add(built.root);
         this.npcs.push({
           isGuide: true,
+          isRepeatable: Boolean(a.isRepeatable),
           species: a.species,
           name: a.name,
           icon: a.icon,
@@ -441,6 +442,10 @@ export class DinoNPCs {
       }
 
       const dist = Math.hypot(playerPos.x - npc.x, playerPos.z - npc.z);
+      if (npc.isRepeatable && npc.talked && npc.cooldown <= 0 && dist > 6.2) {
+        npc.talked = false;
+      }
+
       if (dist < 4.5) {
         // Olha suavemente na direção do Levi / Enzo
         const targetYaw = Math.atan2(playerPos.x - npc.x, playerPos.z - npc.z);
@@ -457,7 +462,10 @@ export class DinoNPCs {
             species: npc.species,
             name: npc.name,
             icon: npc.icon,
-            message: npc.message
+            message: npc.message,
+            x: npc.x,
+            y: npc.y,
+            z: npc.z
           });
         }
       }

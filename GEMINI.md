@@ -31,13 +31,17 @@ Todas as responsabilidades devem permanecer isoladas nos seguintes módulos:
   - Resize responsivo do `WebGLRenderer` e da `PerspectiveCamera` (ajustando FOV horizontal/vertical para enquadramento perfeito em modo retrato).
   - Câmera 3D em terceira pessoa suave (`lerp`) com leve *camera shake* em impactos e destruição de pedras.
   - Máquina de estados explícita:
-    1. `MENU` (Menu Inicial — A Aventura do Levi)
-    2. `LEVEL_SELECT` (Seleção de Fases — 6 fases progressivas salvas em `localStorage`)
-    3. `STORY` (Tela de História/Capítulo antes de iniciar cada fase)
-    4. `PLAYING` (Jogando com o pequeno dino herói Levi)
-    5. `LEVEL_COMPLETE` (Fase Concluída)
-    6. `GAME_OVER` (Game Over)
-    7. `VICTORY` (Vitória Final após derrotar o Rei T-Rex na Fase 6)
+    1. `MENU` (Menu Inicial — A Aventura do Levi e Enzo)
+    2. `HUB_ISLAND` (Mundo Semiaberto — Ilha de Massapê com 6 portais temáticos, NPCs, segredos e minimapa)
+    3. `LEVEL_SELECT` (Seleção de Fases — 6 fases progressivas salvas em `localStorage`)
+    4. `STORY` (Tela de História/Capítulo antes de iniciar cada fase)
+    5. `PLAYING` (Jogando com Levi ou Enzo na fase)
+    6. `LEVEL_COMPLETE` (Fase Concluída)
+    7. `GAME_OVER` (Game Over)
+    8. `VICTORY` (Vitória Final após derrotar o Rei T-Rex na Fase 6)
+
+- **`src/world/HubBuilder.js`**
+  - Mundo semiaberto central **Ilha de Massapê (CE)** otimizado para retrato `9:16`, com 6 biomas conectados (Selva, Pântano, Vulcão, Cânion dos Ventos, Pista de Gelo e Cratera do Rei T-Rex), portais interativos com placas de progresso, segredos colecionáveis, desafio opcional, transição suave de `THREE.Fog`/iluminação por região e descarte limpo ao alternar de cena.
 
 - **`src/world/LevelBuilder.js`**
   - Geração procedural das pistas inclinadas com **caminhos ramificados** (bifurcações esquerda/direita conectadas por pontes centrais para múltiplas rotas), pontes estreitas sobre lava (Fase 2), desfiladeiros de vento (Fase 4), cavernas de gelo escorregadias (Fase 5) e cratera vulcânica final com 3 alavancas de pedra (Fase 6).
@@ -69,7 +73,10 @@ Todas as responsabilidades devem permanecer isoladas nos seguintes módulos:
   - Joystick virtual analógico no canto inferior esquerdo + botões ergonômicos "PULAR" e "CLAVA" no canto inferior direito.
 
 - **`src/ui/HUD.js`**
-  - Placa de osso com 5 corações (até 6 bônus), pontuação, nome da fase, contador de meta, barra da Clava de Osso, indicador de desafios/poderes/vento/alavancas, botão de ativar/desativar música e botão de mute/pausa.
+  - Placa de osso com 5 corações (até 6 bônus), pontuação, nome da fase/ilha, contador de meta, barra da Clava de Osso, indicador de desafios/poderes/vento/alavancas, atalho rápido de Mapa/Capítulos, botão de música e botão de mute/voltar ao Hub.
+
+- **`src/ui/HubMinimap.js`**
+  - Minimapa / bússola leve em Canvas 2D (sem WebGL extra) exibido durante `HUB_ISLAND` mostrando a posição do jogador e o status dos 6 portais na Ilha de Massapê.
 
 - **`src/ui/StoryMovie.js`**
   - Caixa de cinema animada em Canvas 2D (`60 FPS`, zero WebGL extra) na tela de História de cada capítulo, mostrando as cenas da aventura acontecendo (Levi de cabelo branco, Enzo, Rei T-Rex e cenários dinâmicos) em sincronia com a narração.

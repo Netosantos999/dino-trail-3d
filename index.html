@@ -61,17 +61,25 @@
               <span id="hud-goal-text">OVOS: 0/4</span>
             </div>
             <div class="hud-utility-btns">
+              <button id="btn-chapters" class="icon-btn" type="button" aria-label="Mapa e Fases" title="Mapa / Fases">
+                🗺️
+              </button>
               <button id="btn-music" class="icon-btn" type="button" aria-label="Alternar música" title="Música">
                 🎵
               </button>
               <button id="btn-mute" class="icon-btn" type="button" aria-label="Alternar som" title="Som">
                 🔊
               </button>
-              <button id="btn-pause" class="icon-btn" type="button" aria-label="Menu" title="Pausar / Menu">
-                ⏸
+              <button id="btn-pause" class="icon-btn" type="button" aria-label="Voltar ao Mapa" title="Ilha / Menu">
+                🏝️
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- Minimapa / Bússola 2D de Portais (visível no Hub Ilha de Massapê) -->
+        <div id="hud-minimap" class="hud-minimap hidden" aria-label="Minimapa da Ilha de Massapê">
+          <canvas id="hub-minimap-canvas" width="184" height="184"></canvas>
         </div>
 
         <!-- Barra da Clava de Osso -->
@@ -97,6 +105,9 @@
 
         <!-- Toast de feedback -->
         <div id="hud-toast" class="hud-toast hidden"></div>
+
+        <!-- Aviso de Portal próximo no Hub -->
+        <div id="hud-portal-prompt" class="hud-portal-prompt hidden"></div>
       </div>
 
       <!-- Controles Touch Mobile -->
@@ -163,7 +174,7 @@
             </button>
           </div>
           <div class="menu-buttons">
-            <button id="btn-play" class="primary-btn" type="button">▶ COMEÇAR JORNADA</button>
+            <button id="btn-play" class="primary-btn" type="button">▶ EXPLORAR MASSAPÊ</button>
             <button id="btn-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS (1-6)</button>
           </div>
           <div class="controls-hint">
@@ -176,7 +187,10 @@
         <div id="screen-levels" class="panel screen-panel hidden">
           <h2 class="panel-title">CAPÍTULOS DE MASSAPÊ (CE)</h2>
           <div id="level-list" class="level-list"></div>
-          <button id="btn-back-menu" class="secondary-btn" type="button">⬅ VOLTAR</button>
+          <div class="menu-buttons">
+            <button id="btn-levels-hub" class="primary-btn" type="button">🏝️ IR PARA A ILHA DE MASSAPÊ</button>
+            <button id="btn-back-menu" class="secondary-btn" type="button">⬅ MENU INICIAL</button>
+          </div>
         </div>
 
         <!-- Tela de História antes da Fase -->
@@ -223,53 +237,56 @@
           </div>
           <div class="menu-buttons">
             <button id="btn-start-story" class="primary-btn" type="button">▶ COMEÇAR AVENTURA!</button>
-            <button id="btn-story-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS</button>
+            <button id="btn-story-levels" class="secondary-btn" type="button">🏝️ VOLTAR À ILHA</button>
           </div>
         </div>
 
         <!-- Fase Concluída -->
         <div id="screen-complete" class="panel screen-panel hidden">
           <div class="badge-pill success">✨ PORTAL ATRAVESSADO!</div>
-          <h2 class="panel-title">MANDOU BEM, LEVI!</h2>
+          <h2 id="complete-title" class="panel-title">MANDOU BEM, LEVI!</h2>
           <p id="complete-desc" class="panel-desc"></p>
           <div class="stat-box">
-            <span>PONTUAÇÃO DO LEVI</span>
+            <span id="complete-score-label">PONTUAÇÃO DO LEVI</span>
             <strong id="complete-score">0</strong>
           </div>
           <div class="menu-buttons">
             <button id="btn-next-level" class="primary-btn" type="button">PRÓXIMO CAPÍTULO ➡</button>
+            <button id="btn-complete-hub" class="secondary-btn" type="button">🏝️ VOLTAR À ILHA</button>
             <button id="btn-complete-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS</button>
           </div>
         </div>
 
         <!-- Game Over -->
         <div id="screen-gameover" class="panel screen-panel hidden">
-          <div class="badge-pill danger">💥 NÃO DESISTA, LEVI!</div>
+          <div id="gameover-badge" class="badge-pill danger">💥 NÃO DESISTA, LEVI!</div>
           <h2 class="panel-title">TENTE OUTRA VEZ!</h2>
-          <p class="panel-desc">A Ilha de Massapê precisa do seu pequeno herói! Levante e tente de novo, Levi!</p>
+          <p id="gameover-desc" class="panel-desc">A Ilha de Massapê precisa do seu herói! Levante e tente de novo!</p>
           <div class="stat-box">
-            <span>PONTUAÇÃO</span>
+            <span id="gameover-score-label">PONTUAÇÃO</span>
             <strong id="gameover-score">0</strong>
           </div>
           <div class="menu-buttons">
             <button id="btn-retry" class="primary-btn" type="button">🔄 TENTAR DE NOVO</button>
+            <button id="btn-gameover-hub" class="secondary-btn" type="button">🏝️ VOLTAR À ILHA</button>
             <button id="btn-gameover-menu" class="secondary-btn" type="button">🏠 MENU</button>
           </div>
         </div>
 
         <!-- Vitória Final -->
         <div id="screen-victory" class="panel screen-panel hidden">
-          <div class="badge-pill gold">🏆 GUARDIÃO DE MASSAPÊ!</div>
-          <h2 class="panel-title">VITÓRIA DO LEVI!</h2>
-          <p class="panel-desc">
-            O Rei T-Rex foi derrotado! Graças à coragem do pequeno Levi e do primo Enzo, todos os tesouros foram salvos e a Ilha de Massapê, no mundo jurássico do Ceará, está em paz!
+          <div id="victory-badge" class="badge-pill gold">🏆 GUARDIÕES DE MASSAPÊ!</div>
+          <h2 id="victory-title" class="panel-title">VITÓRIA DO LEVI!</h2>
+          <p id="victory-desc" class="panel-desc">
+            O Rei T-Rex foi derrotado! Graças à coragem de Levi e Enzo, todos os tesouros foram salvos e a Ilha de Massapê, no mundo jurássico do Ceará, está em paz!
           </p>
           <div class="stat-box">
-            <span>PONTUAÇÃO FINAL DO LEVI</span>
+            <span id="victory-score-label">PONTUAÇÃO FINAL DE LEVI &amp; ENZO</span>
             <strong id="victory-score">0</strong>
           </div>
           <div class="menu-buttons">
-            <button id="btn-victory-replay" class="primary-btn" type="button">🦖 JOGAR NOVAMENTE</button>
+            <button id="btn-victory-hub" class="primary-btn" type="button">🏝️ EXPLORAR ILHA LIVRE</button>
+            <button id="btn-victory-replay" class="secondary-btn" type="button">🦖 JOGAR NOVAMENTE</button>
             <button id="btn-victory-levels" class="secondary-btn" type="button">🗺️ CAPÍTULOS</button>
           </div>
         </div>

@@ -59,6 +59,9 @@ export class Player {
     this.walkCycle = 0;
     this.compWalkCycle = 0;
     this.dustTimer = 0;
+    this.currentGroundMaterial = 'dirt';
+    this._prevMoveDirX = 0;
+    this._prevMoveDirZ = -1;
     this.facingYaw = Math.PI;
     this.compYaw = Math.PI;
     this.lastSafePos = new THREE.Vector3(0, 0, 1.5);
@@ -474,15 +477,43 @@ export class Player {
     this.root.add(this.clubWaveMesh);
 
     this.shadowMesh = new THREE.Mesh(
-      new THREE.CircleGeometry(0.56, 14),
+      new THREE.CircleGeometry(0.58, 16),
       new THREE.MeshBasicMaterial({
-        color: 0x0e1810,
+        color: 0x0b140d,
         transparent: true,
-        opacity: 0.36
+        opacity: 0.4,
+        depthWrite: false
       })
     );
     this.shadowMesh.rotation.x = -Math.PI / 2;
     this.scene.add(this.shadowMesh);
+
+    this.shadowRingMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.52, 0.64, 18),
+      new THREE.MeshBasicMaterial({
+        color: 0x6ef2ff,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    this.shadowRingMesh.rotation.x = -Math.PI / 2;
+    this.shadowRingMesh.visible = false;
+    this.scene.add(this.shadowRingMesh);
+
+    this.companionShadowMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(0.45, 14),
+      new THREE.MeshBasicMaterial({
+        color: 0x0b140d,
+        transparent: true,
+        opacity: 0.3,
+        depthWrite: false
+      })
+    );
+    this.companionShadowMesh.rotation.x = -Math.PI / 2;
+    this.companionShadowMesh.visible = false;
+    this.scene.add(this.companionShadowMesh);
 
     this.shieldMesh = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.02, 1),
@@ -567,11 +598,13 @@ export class Player {
   setCompanionEnabled(enabled) {
     this.companionEnabled = Boolean(enabled);
     this.companionRoot.visible = this.companionEnabled;
-    if (this.companionEnabled) {
+    if (!this.companionEnabled) {
+      this.companionShadowMesh.visible = false;
+    } else {
       this.companionRoot.position.set(
         this.position.x + (this.activeHero === 'levi' ? -1.35 : 1.35),
         this.position.y + (this.activeHero === 'levi' ? 1.5 : 0),
-        Math.min(3.5, this.position.z + 1.35)
+        Math.min(14.0, this.position.z + 1.35)
       );
     }
   }
@@ -664,8 +697,14 @@ export class Player {
     this.clubWaveMesh.visible = false;
     this.shieldMesh.visible = false;
     this.superAuraMesh.visible = false;
+    this.currentGroundMaterial = 'dirt';
+    this._prevMoveDirX = 0;
+    this._prevMoveDirZ = -1;
     this.shadowMesh.position.set(sx, sy + 0.04, sz);
     this.shadowMesh.visible = true;
+    this.shadowRingMesh.position.set(sx, sy + 0.045, sz);
+    this.shadowRingMesh.visible = false;
+    this.companionShadowMesh.visible = false;
 
     this.setActiveHero(heroId, false);
     this.setCompanionEnabled(companionEnabled);
@@ -837,7 +876,11 @@ export class Player {
     const targetVx = moveInput.x * this.moveSpeed * speedMult;
     const targetVz = moveInput.z * this.moveSpeed * speedMult;
 
-    if (levelBuilder.config.isSlippery && this.onGround) {
+    const isOnIce =
+      levelBuilder.config.isSlippery ||
+      (this.onGround && this.currentGroundMaterial === 'ice');
+
+    if (isOnIce && this.onGround) {
       const hasInput = Math.abs(moveInput.x) > 0.05 || Math.abs(moveInput.z) > 0.05;
       const rate = hasInput ? 11.5 : 3.4;
       const blend = 1 - Math.exp(-rate * dt);
@@ -868,7 +911,11 @@ export class Player {
     // Barreiras interativas (Fase 3 fogo/cristais de água, Fase 5 muros de gelo quebráveis)
     levelBuilder.resolveBarrierCollisions(this.position, this, barrierCallbacks);
 
-    if (!levelBuilder.config.hasEdgeDrop || levelBuilder.config.layoutType === 'bossArena') {
+    if (
+      !levelBuilder.config.hasEdgeDrop ||
+      levelBuilder.config.layoutType === 'bossArena' ||
+      levelBuilder.config.layoutType === 'hubIsland'
+    ) {
       levelBuilder.clampPositionToSafeBounds(this.position);
     } else {
       this.position.z = Math.max(-72.0, Math.min(3.5, this.position.z));
@@ -980,17 +1027,32 @@ export class Player {
       }
     }
 
-    // 5. Atualiza sombra projetada no chão abaixo do jogador
+    if (surface.hasGround) {
+      this.currentGroundMaterial = surface.material || 'dirt';
+    }
+
+    // 5. Atualiza sombra projetada e anel de aterrissagem no chão abaixo do jogador
     const shadowSurf = levelBuilder.getSurfaceAt(this.position.x, this.position.z, this.position.y + 0.4);
     if (shadowSurf.hasGround) {
       const alt = Math.max(0, this.position.y - shadowSurf.y);
-      const sScale = Math.max(0.45, 1.0 - alt * 0.07);
+      const sScale = Math.max(0.45, 1.0 - alt * 0.065);
       this.shadowMesh.position.set(this.position.x, shadowSurf.y + 0.04, this.position.z);
       this.shadowMesh.scale.setScalar(sScale);
-      this.shadowMesh.material.opacity = Math.max(0.14, 0.36 - alt * 0.03);
+      this.shadowMesh.material.opacity = Math.max(0.16, 0.42 - alt * 0.03);
       this.shadowMesh.visible = true;
+
+      if (alt > 0.25) {
+        this.shadowRingMesh.position.set(this.position.x, shadowSurf.y + 0.046, this.position.z);
+        this.shadowRingMesh.scale.setScalar(Math.max(0.65, 1.05 - alt * 0.04));
+        this.shadowRingMesh.material.color.setHex(this.activeHero === 'enzo' ? 0x6ef2ff : 0xffdf6b);
+        this.shadowRingMesh.material.opacity = Math.min(0.85, 0.25 + alt * 0.14);
+        this.shadowRingMesh.visible = true;
+      } else {
+        this.shadowRingMesh.visible = false;
+      }
     } else {
       this.shadowMesh.visible = false;
+      this.shadowRingMesh.visible = false;
     }
 
     // 6. Checkpoint seguro garantido (apenas piso sólido estático longe das bordas!)
@@ -1012,6 +1074,16 @@ export class Player {
   _animateActiveHero(dt, elapsed, vx, vz, surfaceMaterial) {
     const speed = Math.hypot(vx, vz);
     if (speed > 0.25) {
+      const dirX = vx / speed;
+      const dirZ = vz / speed;
+      const dot = dirX * this._prevMoveDirX + dirZ * this._prevMoveDirZ;
+      if (this.onGround && speed > 2.2 && dot < 0.45 && this.dustTimer <= 0.05) {
+        this._spawnDust(surfaceMaterial);
+        this.dustTimer = 0.09;
+      }
+      this._prevMoveDirX = dirX;
+      this._prevMoveDirZ = dirZ;
+
       const targetYaw = Math.atan2(vx, vz);
       let diff = targetYaw - this.facingYaw;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -1187,6 +1259,25 @@ export class Player {
         compGrounded,
         false
       );
+    }
+
+    const compSurf = levelBuilder.getSurfaceAt(
+      this.companionRoot.position.x,
+      this.companionRoot.position.z,
+      this.companionRoot.position.y + 1.0
+    );
+    if (compSurf.hasGround) {
+      const compAlt = Math.max(0, this.companionRoot.position.y - compSurf.y);
+      this.companionShadowMesh.position.set(
+        this.companionRoot.position.x,
+        compSurf.y + 0.038,
+        this.companionRoot.position.z
+      );
+      this.companionShadowMesh.scale.setScalar(Math.max(0.45, 1.0 - compAlt * 0.08));
+      this.companionShadowMesh.material.opacity = Math.max(0.12, 0.3 - compAlt * 0.03);
+      this.companionShadowMesh.visible = true;
+    } else {
+      this.companionShadowMesh.visible = false;
     }
   }
 }

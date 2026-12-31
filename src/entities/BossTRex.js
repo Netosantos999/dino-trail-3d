@@ -199,7 +199,12 @@ export class BossTRex {
     });
   }
 
+  setVisible(visible) {
+    this.root.visible = Boolean(visible);
+  }
+
   reset(levelConfig, bossPos) {
+    this.root.visible = true;
     this.root.position.copy(bossPos);
     this.root.rotation.set(0, 0.28, 0);
     this.bodyPivot.rotation.set(0, 0, 0);
